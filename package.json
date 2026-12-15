@@ -1,0 +1,32 @@
+{
+  "name": "lifesilo",
+  "version": "0.0.0",
+  "private": true,
+  "description": "An offline household store of food and water: what you hold, how long it lasts, and what to buy next.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "tsx packages/server/src/main.ts --dev",
+    "build": "vite build --config packages/ui/vite.config.ts",
+    "start": "npm run build && tsx packages/server/src/main.ts",
+    "sample": "tsx scripts/load-sample.ts",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

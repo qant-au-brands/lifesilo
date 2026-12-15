@@ -1,0 +1,105 @@
+# LifeSilo
+
+LifeSilo keeps a household's store of food, water and essentials. It answers three questions:
+
+1. **What do we hold, and how long would it last?** Days of cover, need by need.
+2. **What do we buy next?** The shortfall against a goal of so many days.
+3. **What do we use first?** Every dated pack, earliest best-before first.
+
+The idea is that the store is the household's own supermarket. You take from it for ordinary
+cooking and the weekly shop buys back what you took, so nothing is stored and forgotten.
+
+It runs on your own machine with no account and no internet connection, because the time you
+need it is the time the power or the network is down. The whole record is one JSON file.
+
+## What Works Today
+
+- **Needs and products.** A need is what the household has to hold, in one measure: Water in
+  litres, Rice in grams, Tinned vegetables in tins. A product is what you actually buy, with its
+  size in that measure: a 1.5 L bottle counts as 1.5 of Water, a 10 L container as 10. Any
+  product counts toward its need, so buying a different size never leaves the list asking for
+  more.
+- **A goal in days of cover.** Each need with a daily use is targeted at that use times the goal,
+  rounded up to a whole unit. A need with no daily use keeps a fixed target. Every view can be
+  shown at another goal as a what-if, and a what-if is never saved. Every target and shortfall
+  says which goal it is for.
+- **Lots.** Each purchase is a lot with an optional best-before date (`YYYY-MM` or
+  `YYYY-MM-DD`; a month-only date is good to the end of that month). Stock is used earliest
+  best-before first, undated last. Using an amount of a need ("15 L of water") takes it across
+  every product, opening packs as needed.
+- **A log that tells use from corrections.** Buys, uses, corrections (with a reason, never
+  counted as use) and discards (thrown out, given away) are separate kinds of entry.
+- **A printable tick list.** One box per pack on hand, named by the product it actually is, in
+  the order to use it. Tick boxes on paper as packs are taken, tick the same boxes on screen,
+  and apply them. Every tick is checked before any is applied.
+- **Export and import** of the whole record as JSON. An import is checked in full and refused,
+  with every problem listed, if anything in it is wrong.
+
+## Running It
+
+Node 22 or later.
+
+```sh
+npm install
+npm run sample     # copies the sample household into data/ (refuses to overwrite)
+npm start          # builds the interface, then serves it on http://127.0.0.1:4820/
+npm run dev        # the same server with the interface reloading as you edit
+npm test
+npm run typecheck
+npm run build
+```
+
+The record is `household.json` in the data folder: `data/` in this folder unless
+`LIFESILO_DATA` names another. With no record there the app starts an empty household.
+`LIFESILO_PORT` changes the port. The server only listens on 127.0.0.1 and has no login.
+
+## The Sample Household
+
+`fixtures/household.json` is a real household's record: two people, two large dogs and two
+cats, at a 7-day goal, after one week of use in December 2026. Its daily figures are the
+household's own estimates. It has no prices and no best-before dates yet. The tests use it for
+known values: at 7 days it is short of 33 L of water, 800 g of arepa flour and one pack of coffee
+or tea.
+
+## Layout
+
+| Path | What it holds |
+|---|---|
+| `packages/core` | The record's types, every change as an action (`actions.ts`), stock sums (`stock.ts`), the views (`views.ts`) and the import check (`validate.ts`). No I/O. |
+| `packages/server` | The local HTTP server and the record on disk (`store.ts`). |
+| `packages/ui` | The React interface, one file per tab. It calls the core's view functions itself. |
+| `fixtures` | The sample household. |
+| `scripts` | `load-sample.ts`, behind `npm run sample`. |
+
+Every change goes through `applyAction(state, action, today)` in the core. It works on a copy
+and throws an `ActionError` without changing anything if the action cannot be made. The server
+applies actions one at a time and writes the record to a temporary file before renaming it into
+place.
+
+### The API
+
+| Route | What it does |
+|---|---|
+| `GET /api/state` | The record and today's date |
+| `POST /api/actions` | Applies one action (JSON); 400 with the reason if refused |
+| `GET /api/export` | The record as a download |
+| `POST /api/import` | Replaces the record after checking it; 400 with every problem if it fails |
+
+POST bodies must be `application/json`.
+
+## Not Yet
+
+Planned, and left out of this first version on purpose:
+
+- Meals and recipes with quantities, with the week's use worked out from the menu and checked
+  against the stock.
+- A buying plan spread over several shops or held to a budget per shop.
+- Shelf-life guidance for common items.
+- Barcode entry.
+- A container image, so it can run on a home server or an offline box and be reached from every
+  device in the house.
+- Installing it as an offline web app.
+
+## Licence
+
+MIT. See [LICENSE](./LICENSE).

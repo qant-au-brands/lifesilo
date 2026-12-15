@@ -1,0 +1,1358 @@
+{
+  "version": 1,
+  "household": {
+    "name": "Adam and Paula",
+    "people": 2,
+    "pets": [
+      {
+        "kind": "dog",
+        "count": 2
+      },
+      {
+        "kind": "cat",
+        "count": 2
+      }
+    ],
+    "goalDays": 7
+  },
+  "needs": [
+    {
+      "id": 1,
+      "name": "Water",
+      "category": "water",
+      "measure": "L",
+      "perDay": 13,
+      "fixedTarget": null,
+      "priority": 1,
+      "location": null
+    },
+    {
+      "id": 6,
+      "name": "Dog food",
+      "category": "pets",
+      "measure": "kg",
+      "perDay": 0.846,
+      "fixedTarget": null,
+      "priority": 1,
+      "location": null
+    },
+    {
+      "id": 9,
+      "name": "Cat food",
+      "category": "pets",
+      "measure": "can",
+      "perDay": 6,
+      "fixedTarget": null,
+      "priority": 1,
+      "location": null
+    },
+    {
+      "id": 12,
+      "name": "Pasta",
+      "category": "food",
+      "measure": "g",
+      "perDay": 107.1429,
+      "fixedTarget": null,
+      "priority": 1,
+      "location": null
+    },
+    {
+      "id": 15,
+      "name": "Rice",
+      "category": "food",
+      "measure": "g",
+      "perDay": 85.7143,
+      "fixedTarget": null,
+      "priority": 1,
+      "location": null
+    },
+    {
+      "id": 18,
+      "name": "Arepa flour",
+      "category": "food",
+      "measure": "g",
+      "perDay": 114.2857,
+      "fixedTarget": null,
+      "priority": 1,
+      "location": null
+    },
+    {
+      "id": 20,
+      "name": "Bread flour",
+      "category": "food",
+      "measure": "g",
+      "perDay": 142.8571,
+      "fixedTarget": null,
+      "priority": 1,
+      "location": null
+    },
+    {
+      "id": 23,
+      "name": "Yeast",
+      "category": "food",
+      "measure": "sachet",
+      "perDay": 0.2857,
+      "fixedTarget": null,
+      "priority": 1,
+      "location": null
+    },
+    {
+      "id": 26,
+      "name": "Oats",
+      "category": "food",
+      "measure": "g",
+      "perDay": 43,
+      "fixedTarget": null,
+      "priority": 1,
+      "location": null
+    },
+    {
+      "id": 30,
+      "name": "UHT milk",
+      "category": "food",
+      "measure": "L",
+      "perDay": 0.5,
+      "fixedTarget": null,
+      "priority": 1,
+      "location": null
+    },
+    {
+      "id": 33,
+      "name": "Tinned tomatoes",
+      "category": "food",
+      "measure": "can",
+      "perDay": 0.4286,
+      "fixedTarget": null,
+      "priority": 1,
+      "location": null
+    },
+    {
+      "id": 37,
+      "name": "Pasta sauce",
+      "category": "food",
+      "measure": "jar",
+      "perDay": 0.2857,
+      "fixedTarget": null,
+      "priority": 1,
+      "location": null
+    },
+    {
+      "id": 41,
+      "name": "Tinned beans",
+      "category": "food",
+      "measure": "can",
+      "perDay": 0.4286,
+      "fixedTarget": null,
+      "priority": 1,
+      "location": null
+    },
+    {
+      "id": 45,
+      "name": "Baked beans",
+      "category": "food",
+      "measure": "g",
+      "perDay": 120,
+      "fixedTarget": null,
+      "priority": 1,
+      "location": null
+    },
+    {
+      "id": 50,
+      "name": "Tinned fish",
+      "category": "food",
+      "measure": "can",
+      "perDay": 0.4286,
+      "fixedTarget": null,
+      "priority": 1,
+      "location": null
+    },
+    {
+      "id": 54,
+      "name": "Tinned meal",
+      "category": "food",
+      "measure": "can",
+      "perDay": 0.4286,
+      "fixedTarget": null,
+      "priority": 1,
+      "location": null
+    },
+    {
+      "id": 58,
+      "name": "Tinned vegetables",
+      "category": "food",
+      "measure": "can",
+      "perDay": 0.4286,
+      "fixedTarget": null,
+      "priority": 1,
+      "location": null
+    },
+    {
+      "id": 62,
+      "name": "Olive oil",
+      "category": "food",
+      "measure": "mL",
+      "perDay": 28.5714,
+      "fixedTarget": null,
+      "priority": 1,
+      "location": null
+    },
+    {
+      "id": 65,
+      "name": "Salt",
+      "category": "food",
+      "measure": "g",
+      "perDay": 5,
+      "fixedTarget": null,
+      "priority": 1,
+      "location": null
+    },
+    {
+      "id": 68,
+      "name": "Crackers",
+      "category": "food",
+      "measure": "g",
+      "perDay": 71.4286,
+      "fixedTarget": null,
+      "priority": 2,
+      "location": null
+    },
+    {
+      "id": 72,
+      "name": "Tinned fruit",
+      "category": "food",
+      "measure": "can",
+      "perDay": 0.4286,
+      "fixedTarget": null,
+      "priority": 2,
+      "location": null
+    },
+    {
+      "id": 75,
+      "name": "Peanut butter",
+      "category": "food",
+      "measure": "g",
+      "perDay": 26.9643,
+      "fixedTarget": null,
+      "priority": 2,
+      "location": null
+    },
+    {
+      "id": 78,
+      "name": "Breakfast biscuits",
+      "category": "food",
+      "measure": "box",
+      "perDay": 0.1429,
+      "fixedTarget": null,
+      "priority": 3,
+      "location": null
+    },
+    {
+      "id": 81,
+      "name": "Protein nut bars",
+      "category": "food",
+      "measure": "box",
+      "perDay": 0.1429,
+      "fixedTarget": null,
+      "priority": 3,
+      "location": null
+    },
+    {
+      "id": 84,
+      "name": "Long-life juice",
+      "category": "food",
+      "measure": "L",
+      "perDay": 0.2857,
+      "fixedTarget": null,
+      "priority": 3,
+      "location": null
+    },
+    {
+      "id": 88,
+      "name": "Sugar",
+      "category": "food",
+      "measure": "g",
+      "perDay": null,
+      "fixedTarget": 1000,
+      "priority": 3,
+      "location": null
+    },
+    {
+      "id": 91,
+      "name": "Coffee or tea",
+      "category": "food",
+      "measure": "pack",
+      "perDay": null,
+      "fixedTarget": 1,
+      "priority": 3,
+      "location": null
+    },
+    {
+      "id": 93,
+      "name": "Stock cubes",
+      "category": "food",
+      "measure": "box",
+      "perDay": null,
+      "fixedTarget": 1,
+      "priority": 3,
+      "location": null
+    },
+    {
+      "id": 96,
+      "name": "Staminade",
+      "category": "food",
+      "measure": "g",
+      "perDay": null,
+      "fixedTarget": 585,
+      "priority": 3,
+      "location": null
+    },
+    {
+      "id": 99,
+      "name": "Vegemite",
+      "category": "food",
+      "measure": "g",
+      "perDay": null,
+      "fixedTarget": 560,
+      "priority": 3,
+      "location": null
+    },
+    {
+      "id": 102,
+      "name": "Honey",
+      "category": "food",
+      "measure": "g",
+      "perDay": null,
+      "fixedTarget": 500,
+      "priority": 3,
+      "location": null
+    },
+    {
+      "id": 105,
+      "name": "Toilet paper",
+      "category": "household",
+      "measure": "roll",
+      "perDay": 0.2857,
+      "fixedTarget": null,
+      "priority": 2,
+      "location": null
+    },
+    {
+      "id": 108,
+      "name": "Soap",
+      "category": "household",
+      "measure": "bar",
+      "perDay": 0.0286,
+      "fixedTarget": null,
+      "priority": 2,
+      "location": null
+    },
+    {
+      "id": 111,
+      "name": "Toothpaste",
+      "category": "household",
+      "measure": "g",
+      "perDay": 2,
+      "fixedTarget": null,
+      "priority": 2,
+      "location": null
+    },
+    {
+      "id": 114,
+      "name": "Butane canister",
+      "category": "household",
+      "measure": "canister",
+      "perDay": null,
+      "fixedTarget": 4,
+      "priority": 2,
+      "location": null
+    }
+  ],
+  "products": [
+    {
+      "id": 2,
+      "needId": 1,
+      "name": "Water 10 L container",
+      "size": 10,
+      "price": null
+    },
+    {
+      "id": 4,
+      "needId": 1,
+      "name": "Water 1.5 L bottle",
+      "size": 1.5,
+      "price": null
+    },
+    {
+      "id": 7,
+      "needId": 6,
+      "name": "Dog food 18 kg bag",
+      "size": 18,
+      "price": null
+    },
+    {
+      "id": 10,
+      "needId": 9,
+      "name": "Cat food 85 g can",
+      "size": 1,
+      "price": null
+    },
+    {
+      "id": 13,
+      "needId": 12,
+      "name": "Pasta 500 g",
+      "size": 500,
+      "price": null
+    },
+    {
+      "id": 16,
+      "needId": 15,
+      "name": "Basmati rice 5 kg",
+      "size": 5000,
+      "price": null
+    },
+    {
+      "id": 19,
+      "needId": 18,
+      "name": "Arepa flour 1 kg",
+      "size": 1000,
+      "price": null
+    },
+    {
+      "id": 21,
+      "needId": 20,
+      "name": "Bread flour 1 kg",
+      "size": 1000,
+      "price": null
+    },
+    {
+      "id": 24,
+      "needId": 23,
+      "name": "Yeast, box of 12 sachets",
+      "size": 12,
+      "price": null
+    },
+    {
+      "id": 27,
+      "needId": 26,
+      "name": "Oats 700 g, box of 20 sachets",
+      "size": 700,
+      "price": null
+    },
+    {
+      "id": 29,
+      "needId": 26,
+      "name": "Rolled oats 1 kg",
+      "size": 1000,
+      "price": null
+    },
+    {
+      "id": 31,
+      "needId": 30,
+      "name": "UHT milk 1 L carton",
+      "size": 1,
+      "price": null
+    },
+    {
+      "id": 34,
+      "needId": 33,
+      "name": "Tinned tomatoes 400 g",
+      "size": 1,
+      "price": null
+    },
+    {
+      "id": 38,
+      "needId": 37,
+      "name": "Pasta sauce 500 g",
+      "size": 1,
+      "price": null
+    },
+    {
+      "id": 42,
+      "needId": 41,
+      "name": "Tinned beans 400 g",
+      "size": 1,
+      "price": null
+    },
+    {
+      "id": 46,
+      "needId": 45,
+      "name": "Baked beans 420 g",
+      "size": 420,
+      "price": null
+    },
+    {
+      "id": 48,
+      "needId": 45,
+      "name": "Baked beans 250 g",
+      "size": 250,
+      "price": null
+    },
+    {
+      "id": 51,
+      "needId": 50,
+      "name": "Tinned fish 425 g",
+      "size": 1,
+      "price": null
+    },
+    {
+      "id": 55,
+      "needId": 54,
+      "name": "Tinned meal 425 g",
+      "size": 1,
+      "price": null
+    },
+    {
+      "id": 59,
+      "needId": 58,
+      "name": "Tinned vegetables 400 g",
+      "size": 1,
+      "price": null
+    },
+    {
+      "id": 63,
+      "needId": 62,
+      "name": "Olive oil 1 L",
+      "size": 1000,
+      "price": null
+    },
+    {
+      "id": 66,
+      "needId": 65,
+      "name": "Sea salt 500 g",
+      "size": 500,
+      "price": null
+    },
+    {
+      "id": 69,
+      "needId": 68,
+      "name": "Crackers 250 g",
+      "size": 250,
+      "price": null
+    },
+    {
+      "id": 73,
+      "needId": 72,
+      "name": "Tinned fruit 400 g",
+      "size": 1,
+      "price": null
+    },
+    {
+      "id": 76,
+      "needId": 75,
+      "name": "Peanut butter 755 g",
+      "size": 755,
+      "price": null
+    },
+    {
+      "id": 79,
+      "needId": 78,
+      "name": "Breakfast biscuits, box of 6",
+      "size": 1,
+      "price": null
+    },
+    {
+      "id": 82,
+      "needId": 81,
+      "name": "Protein nut bars, box of 4",
+      "size": 1,
+      "price": null
+    },
+    {
+      "id": 85,
+      "needId": 84,
+      "name": "Long-life juice 1 L",
+      "size": 1,
+      "price": null
+    },
+    {
+      "id": 89,
+      "needId": 88,
+      "name": "Sugar 1 kg",
+      "size": 1000,
+      "price": null
+    },
+    {
+      "id": 92,
+      "needId": 91,
+      "name": "Coffee or tea",
+      "size": 1,
+      "price": null
+    },
+    {
+      "id": 94,
+      "needId": 93,
+      "name": "Stock cubes, box",
+      "size": 1,
+      "price": null
+    },
+    {
+      "id": 97,
+      "needId": 96,
+      "name": "Staminade powder 585 g",
+      "size": 585,
+      "price": null
+    },
+    {
+      "id": 100,
+      "needId": 99,
+      "name": "Vegemite 560 g",
+      "size": 560,
+      "price": null
+    },
+    {
+      "id": 103,
+      "needId": 102,
+      "name": "Honey 500 g",
+      "size": 500,
+      "price": null
+    },
+    {
+      "id": 106,
+      "needId": 105,
+      "name": "Toilet paper, double roll",
+      "size": 1,
+      "price": null
+    },
+    {
+      "id": 109,
+      "needId": 108,
+      "name": "Soap bar",
+      "size": 1,
+      "price": null
+    },
+    {
+      "id": 112,
+      "needId": 111,
+      "name": "Toothpaste 200 g",
+      "size": 200,
+      "price": null
+    },
+    {
+      "id": 115,
+      "needId": 114,
+      "name": "Butane canister",
+      "size": 1,
+      "price": null
+    }
+  ],
+  "lots": [
+    {
+      "id": 3,
+      "productId": 2,
+      "qty": 4.0,
+      "bestBefore": null,
+      "bought": "2026-12-10"
+    },
+    {
+      "id": 5,
+      "productId": 4,
+      "qty": 12.0,
+      "bestBefore": null,
+      "bought": "2026-12-14"
+    },
+    {
+      "id": 8,
+      "productId": 7,
+      "qty": 1.0,
+      "bestBefore": null,
+      "bought": "2026-12-10"
+    },
+    {
+      "id": 11,
+      "productId": 10,
+      "qty": 48.0,
+      "bestBefore": null,
+      "bought": "2026-12-10"
+    },
+    {
+      "id": 14,
+      "productId": 13,
+      "qty": 6.0,
+      "bestBefore": null,
+      "bought": "2026-12-10"
+    },
+    {
+      "id": 17,
+      "productId": 16,
+      "qty": 2.0,
+      "bestBefore": null,
+      "bought": "2026-12-10"
+    },
+    {
+      "id": 22,
+      "productId": 21,
+      "qty": 3.0,
+      "bestBefore": null,
+      "bought": "2026-12-10"
+    },
+    {
+      "id": 25,
+      "productId": 24,
+      "qty": 1.0,
+      "bestBefore": null,
+      "bought": "2026-12-10"
+    },
+    {
+      "id": 28,
+      "productId": 27,
+      "qty": 1.0,
+      "bestBefore": null,
+      "bought": "2026-12-14"
+    },
+    {
+      "id": 32,
+      "productId": 31,
+      "qty": 8.0,
+      "bestBefore": null,
+      "bought": "2026-12-10"
+    },
+    {
+      "id": 35,
+      "productId": 34,
+      "qty": 4.0,
+      "bestBefore": null,
+      "bought": "2026-12-10"
+    },
+    {
+      "id": 36,
+      "productId": 34,
+      "qty": 2.0,
+      "bestBefore": null,
+      "bought": "2026-12-14"
+    },
+    {
+      "id": 39,
+      "productId": 38,
+      "qty": 2.0,
+      "bestBefore": null,
+      "bought": "2026-12-10"
+    },
+    {
+      "id": 40,
+      "productId": 38,
+      "qty": 2.0,
+      "bestBefore": null,
+      "bought": "2026-12-14"
+    },
+    {
+      "id": 43,
+      "productId": 42,
+      "qty": 4.0,
+      "bestBefore": null,
+      "bought": "2026-12-10"
+    },
+    {
+      "id": 44,
+      "productId": 42,
+      "qty": 2.0,
+      "bestBefore": null,
+      "bought": "2026-12-14"
+    },
+    {
+      "id": 47,
+      "productId": 46,
+      "qty": 2.0,
+      "bestBefore": null,
+      "bought": "2026-12-10"
+    },
+    {
+      "id": 49,
+      "productId": 48,
+      "qty": 3.0,
+      "bestBefore": null,
+      "bought": "2026-12-10"
+    },
+    {
+      "id": 52,
+      "productId": 51,
+      "qty": 2.0,
+      "bestBefore": null,
+      "bought": "2026-12-10"
+    },
+    {
+      "id": 53,
+      "productId": 51,
+      "qty": 2.0,
+      "bestBefore": null,
+      "bought": "2026-12-14"
+    },
+    {
+      "id": 56,
+      "productId": 55,
+      "qty": 4.0,
+      "bestBefore": null,
+      "bought": "2026-12-10"
+    },
+    {
+      "id": 57,
+      "productId": 55,
+      "qty": 6.0,
+      "bestBefore": null,
+      "bought": "2026-12-14"
+    },
+    {
+      "id": 60,
+      "productId": 59,
+      "qty": 1.0,
+      "bestBefore": null,
+      "bought": "2026-12-10"
+    },
+    {
+      "id": 61,
+      "productId": 59,
+      "qty": 4.0,
+      "bestBefore": null,
+      "bought": "2026-12-14"
+    },
+    {
+      "id": 64,
+      "productId": 63,
+      "qty": 1.0,
+      "bestBefore": null,
+      "bought": "2026-12-10"
+    },
+    {
+      "id": 67,
+      "productId": 66,
+      "qty": 1.0,
+      "bestBefore": null,
+      "bought": "2026-12-10"
+    },
+    {
+      "id": 70,
+      "productId": 69,
+      "qty": 2.0,
+      "bestBefore": null,
+      "bought": "2026-12-10"
+    },
+    {
+      "id": 71,
+      "productId": 69,
+      "qty": 2.0,
+      "bestBefore": null,
+      "bought": "2026-12-14"
+    },
+    {
+      "id": 74,
+      "productId": 73,
+      "qty": 4.0,
+      "bestBefore": null,
+      "bought": "2026-12-14"
+    },
+    {
+      "id": 77,
+      "productId": 76,
+      "qty": 1.0,
+      "bestBefore": null,
+      "bought": "2026-12-14"
+    },
+    {
+      "id": 80,
+      "productId": 79,
+      "qty": 2.0,
+      "bestBefore": null,
+      "bought": "2026-12-10"
+    },
+    {
+      "id": 83,
+      "productId": 82,
+      "qty": 2.0,
+      "bestBefore": null,
+      "bought": "2026-12-10"
+    },
+    {
+      "id": 86,
+      "productId": 85,
+      "qty": 3.0,
+      "bestBefore": null,
+      "bought": "2026-12-10"
+    },
+    {
+      "id": 87,
+      "productId": 85,
+      "qty": 1.0,
+      "bestBefore": null,
+      "bought": "2026-12-14"
+    },
+    {
+      "id": 90,
+      "productId": 89,
+      "qty": 2.0,
+      "bestBefore": null,
+      "bought": "2026-12-14"
+    },
+    {
+      "id": 95,
+      "productId": 94,
+      "qty": 2.0,
+      "bestBefore": null,
+      "bought": "2026-12-14"
+    },
+    {
+      "id": 98,
+      "productId": 97,
+      "qty": 1.0,
+      "bestBefore": null,
+      "bought": "2026-12-10"
+    },
+    {
+      "id": 101,
+      "productId": 100,
+      "qty": 1.0,
+      "bestBefore": null,
+      "bought": "2026-12-14"
+    },
+    {
+      "id": 104,
+      "productId": 103,
+      "qty": 1.0,
+      "bestBefore": null,
+      "bought": "2026-12-14"
+    },
+    {
+      "id": 107,
+      "productId": 106,
+      "qty": 18.0,
+      "bestBefore": null,
+      "bought": "2026-12-10"
+    },
+    {
+      "id": 110,
+      "productId": 109,
+      "qty": 4.0,
+      "bestBefore": null,
+      "bought": "2026-12-10"
+    },
+    {
+      "id": 113,
+      "productId": 112,
+      "qty": 2.0,
+      "bestBefore": null,
+      "bought": "2026-12-10"
+    },
+    {
+      "id": 116,
+      "productId": 115,
+      "qty": 4.0,
+      "bestBefore": null,
+      "bought": "2026-12-10"
+    }
+  ],
+  "log": [
+    {
+      "date": "2026-12-10",
+      "kind": "buy",
+      "productId": 2,
+      "product": "Water 10 L container",
+      "lotId": 3,
+      "qty": 4.0,
+      "note": ""
+    },
+    {
+      "date": "2026-12-10",
+      "kind": "buy",
+      "productId": 7,
+      "product": "Dog food 18 kg bag",
+      "lotId": 8,
+      "qty": 1.0,
+      "note": ""
+    },
+    {
+      "date": "2026-12-10",
+      "kind": "buy",
+      "productId": 10,
+      "product": "Cat food 85 g can",
+      "lotId": 11,
+      "qty": 48.0,
+      "note": ""
+    },
+    {
+      "date": "2026-12-10",
+      "kind": "buy",
+      "productId": 13,
+      "product": "Pasta 500 g",
+      "lotId": 14,
+      "qty": 6.0,
+      "note": ""
+    },
+    {
+      "date": "2026-12-10",
+      "kind": "buy",
+      "productId": 16,
+      "product": "Basmati rice 5 kg",
+      "lotId": 17,
+      "qty": 2.0,
+      "note": ""
+    },
+    {
+      "date": "2026-12-10",
+      "kind": "buy",
+      "productId": 21,
+      "product": "Bread flour 1 kg",
+      "lotId": 22,
+      "qty": 3.0,
+      "note": ""
+    },
+    {
+      "date": "2026-12-10",
+      "kind": "buy",
+      "productId": 24,
+      "product": "Yeast, box of 12 sachets",
+      "lotId": 25,
+      "qty": 1.0,
+      "note": ""
+    },
+    {
+      "date": "2026-12-10",
+      "kind": "buy",
+      "productId": 31,
+      "product": "UHT milk 1 L carton",
+      "lotId": 32,
+      "qty": 8.0,
+      "note": ""
+    },
+    {
+      "date": "2026-12-10",
+      "kind": "buy",
+      "productId": 34,
+      "product": "Tinned tomatoes 400 g",
+      "lotId": 35,
+      "qty": 4.0,
+      "note": ""
+    },
+    {
+      "date": "2026-12-10",
+      "kind": "buy",
+      "productId": 38,
+      "product": "Pasta sauce 500 g",
+      "lotId": 39,
+      "qty": 2.0,
+      "note": ""
+    },
+    {
+      "date": "2026-12-10",
+      "kind": "buy",
+      "productId": 42,
+      "product": "Tinned beans 400 g",
+      "lotId": 43,
+      "qty": 4.0,
+      "note": ""
+    },
+    {
+      "date": "2026-12-10",
+      "kind": "buy",
+      "productId": 46,
+      "product": "Baked beans 420 g",
+      "lotId": 47,
+      "qty": 2.0,
+      "note": ""
+    },
+    {
+      "date": "2026-12-10",
+      "kind": "buy",
+      "productId": 51,
+      "product": "Tinned fish 425 g",
+      "lotId": 52,
+      "qty": 2.0,
+      "note": ""
+    },
+    {
+      "date": "2026-12-10",
+      "kind": "buy",
+      "productId": 55,
+      "product": "Tinned meal 425 g",
+      "lotId": 56,
+      "qty": 4.0,
+      "note": ""
+    },
+    {
+      "date": "2026-12-10",
+      "kind": "buy",
+      "productId": 59,
+      "product": "Tinned vegetables 400 g",
+      "lotId": 60,
+      "qty": 1.0,
+      "note": ""
+    },
+    {
+      "date": "2026-12-10",
+      "kind": "buy",
+      "productId": 63,
+      "product": "Olive oil 1 L",
+      "lotId": 64,
+      "qty": 1.0,
+      "note": ""
+    },
+    {
+      "date": "2026-12-10",
+      "kind": "buy",
+      "productId": 66,
+      "product": "Sea salt 500 g",
+      "lotId": 67,
+      "qty": 1.0,
+      "note": ""
+    },
+    {
+      "date": "2026-12-10",
+      "kind": "buy",
+      "productId": 69,
+      "product": "Crackers 250 g",
+      "lotId": 70,
+      "qty": 2.0,
+      "note": ""
+    },
+    {
+      "date": "2026-12-10",
+      "kind": "buy",
+      "productId": 79,
+      "product": "Breakfast biscuits, box of 6",
+      "lotId": 80,
+      "qty": 2.0,
+      "note": ""
+    },
+    {
+      "date": "2026-12-10",
+      "kind": "buy",
+      "productId": 82,
+      "product": "Protein nut bars, box of 4",
+      "lotId": 83,
+      "qty": 2.0,
+      "note": ""
+    },
+    {
+      "date": "2026-12-10",
+      "kind": "buy",
+      "productId": 85,
+      "product": "Long-life juice 1 L",
+      "lotId": 86,
+      "qty": 4.0,
+      "note": ""
+    },
+    {
+      "date": "2026-12-10",
+      "kind": "buy",
+      "productId": 97,
+      "product": "Staminade powder 585 g",
+      "lotId": 98,
+      "qty": 1.0,
+      "note": ""
+    },
+    {
+      "date": "2026-12-10",
+      "kind": "buy",
+      "productId": 48,
+      "product": "Baked beans 250 g",
+      "lotId": 49,
+      "qty": 3.0,
+      "note": ""
+    },
+    {
+      "date": "2026-12-10",
+      "kind": "buy",
+      "productId": 106,
+      "product": "Toilet paper, double roll",
+      "lotId": 107,
+      "qty": 18.0,
+      "note": ""
+    },
+    {
+      "date": "2026-12-10",
+      "kind": "buy",
+      "productId": 109,
+      "product": "Soap bar",
+      "lotId": 110,
+      "qty": 4.0,
+      "note": ""
+    },
+    {
+      "date": "2026-12-10",
+      "kind": "buy",
+      "productId": 112,
+      "product": "Toothpaste 200 g",
+      "lotId": 113,
+      "qty": 2.0,
+      "note": ""
+    },
+    {
+      "date": "2026-12-10",
+      "kind": "buy",
+      "productId": 115,
+      "product": "Butane canister",
+      "lotId": 116,
+      "qty": 4.0,
+      "note": ""
+    },
+    {
+      "date": "2026-12-11",
+      "kind": "use",
+      "productId": 85,
+      "product": "Long-life juice 1 L",
+      "lotId": 86,
+      "qty": 1.0,
+      "note": ""
+    },
+    {
+      "date": "2026-12-14",
+      "kind": "buy",
+      "productId": 76,
+      "product": "Peanut butter 755 g",
+      "lotId": 77,
+      "qty": 1.0,
+      "note": ""
+    },
+    {
+      "date": "2026-12-14",
+      "kind": "buy",
+      "productId": 100,
+      "product": "Vegemite 560 g",
+      "lotId": 101,
+      "qty": 1.0,
+      "note": ""
+    },
+    {
+      "date": "2026-12-14",
+      "kind": "buy",
+      "productId": 103,
+      "product": "Honey 500 g",
+      "lotId": 104,
+      "qty": 1.0,
+      "note": ""
+    },
+    {
+      "date": "2026-12-14",
+      "kind": "buy",
+      "productId": 4,
+      "product": "Water 1.5 L bottle",
+      "lotId": 5,
+      "qty": 12.0,
+      "note": ""
+    },
+    {
+      "date": "2026-12-14",
+      "kind": "buy",
+      "productId": 29,
+      "product": "Rolled oats 1 kg",
+      "lotId": null,
+      "qty": 0.7,
+      "note": ""
+    },
+    {
+      "date": "2026-12-14",
+      "kind": "buy",
+      "productId": 85,
+      "product": "Long-life juice 1 L",
+      "lotId": 87,
+      "qty": 1.0,
+      "note": ""
+    },
+    {
+      "date": "2026-12-14",
+      "kind": "buy",
+      "productId": 69,
+      "product": "Crackers 250 g",
+      "lotId": 71,
+      "qty": 2.0,
+      "note": ""
+    },
+    {
+      "date": "2026-12-14",
+      "kind": "buy",
+      "productId": 89,
+      "product": "Sugar 1 kg",
+      "lotId": 90,
+      "qty": 2.0,
+      "note": ""
+    },
+    {
+      "date": "2026-12-14",
+      "kind": "buy",
+      "productId": 38,
+      "product": "Pasta sauce 500 g",
+      "lotId": 40,
+      "qty": 2.0,
+      "note": ""
+    },
+    {
+      "date": "2026-12-14",
+      "kind": "buy",
+      "productId": 94,
+      "product": "Stock cubes, box",
+      "lotId": 95,
+      "qty": 2.0,
+      "note": ""
+    },
+    {
+      "date": "2026-12-14",
+      "kind": "buy",
+      "productId": 59,
+      "product": "Tinned vegetables 400 g",
+      "lotId": 61,
+      "qty": 4.0,
+      "note": ""
+    },
+    {
+      "date": "2026-12-14",
+      "kind": "buy",
+      "productId": 73,
+      "product": "Tinned fruit 400 g",
+      "lotId": 74,
+      "qty": 4.0,
+      "note": ""
+    },
+    {
+      "date": "2026-12-14",
+      "kind": "buy",
+      "productId": 55,
+      "product": "Tinned meal 425 g",
+      "lotId": 57,
+      "qty": 6.0,
+      "note": ""
+    },
+    {
+      "date": "2026-12-14",
+      "kind": "buy",
+      "productId": 51,
+      "product": "Tinned fish 425 g",
+      "lotId": 53,
+      "qty": 2.0,
+      "note": ""
+    },
+    {
+      "date": "2026-12-14",
+      "kind": "buy",
+      "productId": 34,
+      "product": "Tinned tomatoes 400 g",
+      "lotId": 36,
+      "qty": 2.0,
+      "note": ""
+    },
+    {
+      "date": "2026-12-14",
+      "kind": "buy",
+      "productId": 42,
+      "product": "Tinned beans 400 g",
+      "lotId": 44,
+      "qty": 2.0,
+      "note": ""
+    },
+    {
+      "date": "2026-12-14",
+      "kind": "correction",
+      "productId": 29,
+      "product": "Rolled oats 1 kg",
+      "lotId": null,
+      "qty": -0.7,
+      "note": "entered by mistake: the shop had the 700 g box of sachets"
+    },
+    {
+      "date": "2026-12-14",
+      "kind": "buy",
+      "productId": 27,
+      "product": "Oats 700 g, box of 20 sachets",
+      "lotId": 28,
+      "qty": 1.0,
+      "note": ""
+    }
+  ],
+  "nextId": 117
+}

@@ -1,0 +1,15 @@
+# Dependencies
+node_modules/
+
+# Build and test output
+dist/
+coverage/
+*.tsbuildinfo
+.vite/
+
+# The household record the server writes when run from this folder
+data/
+
+# Logs and OS files
+*.log
+.DS_Store
