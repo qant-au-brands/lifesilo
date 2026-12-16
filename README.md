@@ -40,6 +40,11 @@ need it is the time the power or the network is down. The whole record is one JS
   give them. The menu is checked against the stock: how many cycles each need covers, and the
   first meal it would go short at. Eating a meal takes every ingredient from the stock in
   best-before order, or changes nothing if any is short.
+- **A buying plan over several shops.** What is short at the goal, priority 1 first, bought as
+  whole packs of one product per need: the cheapest per unit of its measure, or the largest pack
+  when nothing has a price. The packs are split evenly over the number of shops you choose, or
+  each shop is filled up to a budget; a pack dearer than the budget gets a shop to itself, and a
+  pack with no price is named and left out of the cost.
 - **Export and import** of the whole record as JSON. An import is checked in full and refused,
   with every problem listed, if anything in it is wrong.
 
@@ -74,7 +79,7 @@ or tea, and the menu goes short of arepa flour at the first breakfast.
 
 | Path | What it holds |
 |---|---|
-| `packages/core` | The record's types, every change as an action (`actions.ts`), stock sums (`stock.ts`), the views (`views.ts`), the menu and its check (`menu.ts`) and the import check (`validate.ts`). No I/O. |
+| `packages/core` | The record's types, every change as an action (`actions.ts`), stock sums (`stock.ts`), the views (`views.ts`), the menu and its check (`menu.ts`), the buying plan (`plan.ts`) and the import check (`validate.ts`). No I/O. |
 | `packages/server` | The local HTTP server and the record on disk (`store.ts`). |
 | `packages/ui` | The React interface, one file per tab. It calls the core's view functions itself. |
 | `fixtures` | The sample household. |
@@ -101,7 +106,6 @@ is loaded or imported.
 
 Planned, and left out of this first version on purpose:
 
-- A buying plan spread over several shops or held to a budget per shop.
 - Shelf-life guidance for common items.
 - Barcode entry.
 - A container image, so it can run on a home server or an offline box and be reached from every
