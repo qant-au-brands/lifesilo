@@ -1,0 +1,16 @@
+# docker compose up -d   then open http://127.0.0.1:4820/
+#
+# The port is published on 127.0.0.1 only. To reach LifeSilo from other devices in the house,
+# change it to "4820:4820". There is no login, so do that only on a network you trust.
+services:
+  lifesilo:
+    build: .
+    image: lifesilo:local
+    ports:
+      - "127.0.0.1:4820:4820"
+    volumes:
+      - lifesilo-data:/data
+    restart: unless-stopped
+
+volumes:
+  lifesilo-data:

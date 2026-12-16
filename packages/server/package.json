@@ -5,6 +5,7 @@
   "license": "MIT",
   "type": "module",
   "dependencies": {
-    "@lifesilo/core": "*"
+    "@lifesilo/core": "*",
+    "tsx": "^4.23.16"
   }
 }

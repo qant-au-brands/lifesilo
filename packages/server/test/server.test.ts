@@ -42,6 +42,12 @@ describe('the server', () => {
     expect(JSON.parse(await readFile(path.join(dir, 'household.json'), 'utf8'))).toMatchObject({version: 2, recipes: []});
   });
 
+  it('answers a health check', async () => {
+    await start();
+    const res = await fetch(`${base}/api/health`);
+    expect([res.status, await res.json()]).toEqual([200, {ok: true}]);
+  });
+
   it('starts an empty household when the data folder has no record', async () => {
     await start();
     const body = await (await fetch(`${base}/api/state`)).json();

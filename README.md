@@ -64,7 +64,31 @@ npm run build
 
 The record is `household.json` in the data folder: `data/` in this folder unless
 `LIFESILO_DATA` names another. With no record there the app starts an empty household.
-`LIFESILO_PORT` changes the port. The server only listens on 127.0.0.1 and has no login.
+`LIFESILO_PORT` changes the port. The server listens on 127.0.0.1 unless `LIFESILO_HOST` names
+another address, and it has no login.
+
+## Run in a Container
+
+The image holds the server and the built interface. It listens on port 4820 inside the
+container and keeps the record in `/data`, so one port and one volume are all a home server or
+an offline box needs to give it.
+
+```sh
+docker compose up -d       # builds the image and serves http://127.0.0.1:4820/
+```
+
+Or without compose:
+
+```sh
+docker build -t lifesilo .
+docker run -d -p 127.0.0.1:4820:4820 -v lifesilo-data:/data --restart unless-stopped lifesilo
+```
+
+The record survives restarts and rebuilds in the volume. To start from the sample household, open
+Household and import `fixtures/household.json`. The port is published on 127.0.0.1 only; to reach
+it from the other devices in the house, publish `4820:4820` instead. There is no login, so do that
+only on a network you trust. The server runs as the image's `node` user and takes ownership of
+`/data` when it starts, so a host folder created by root can be mounted there too.
 
 ## The Sample Household
 
@@ -84,6 +108,7 @@ or tea, and the menu goes short of arepa flour at the first breakfast.
 | `packages/ui` | The React interface, one file per tab. It calls the core's view functions itself. |
 | `fixtures` | The sample household. |
 | `scripts` | `load-sample.ts`, behind `npm run sample`. |
+| `Dockerfile`, `compose.yaml` | The container image and a compose file to run it. |
 
 Every change goes through `applyAction(state, action, today)` in the core. It works on a copy
 and throws an `ActionError` without changing anything if the action cannot be made. The server
@@ -94,6 +119,7 @@ place.
 
 | Route | What it does |
 |---|---|
+| `GET /api/health` | `{"ok": true}` while the server is up |
 | `GET /api/state` | The record and today's date |
 | `POST /api/actions` | Applies one action (JSON); 400 with the reason if refused |
 | `GET /api/export` | The record as a download |
@@ -108,8 +134,6 @@ Planned, and left out of this first version on purpose:
 
 - Shelf-life guidance for common items.
 - Barcode entry.
-- A container image, so it can run on a home server or an offline box and be reached from every
-  device in the house.
 - Installing it as an offline web app.
 
 ## Licence

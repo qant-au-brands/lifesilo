@@ -51,6 +51,8 @@ async function readJson(req: http.IncomingMessage): Promise<unknown> {
 async function api(store: HouseholdStore, req: http.IncomingMessage, url: URL, res: http.ServerResponse): Promise<void> {
   const route = `${req.method} ${url.pathname}`;
   switch (route) {
+    case 'GET /api/health':
+      return sendJson(res, 200, {ok: true});
     case 'GET /api/state':
       return sendJson(res, 200, {state: store.current(), today: store.date()});
     case 'POST /api/actions': {
