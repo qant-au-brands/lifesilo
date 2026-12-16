@@ -2,7 +2,7 @@
   "name": "lifesilo",
   "version": "0.0.0",
   "private": true,
-  "description": "An offline household store of food and water: what you hold, how long it lasts, and what to buy next.",
+  "description": "An offline home emergency preparedness tool: the food, water and supplies you hold, how long they last, and what to buy next.",
   "license": "MIT",
   "type": "module",
   "engines": {

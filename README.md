@@ -1,6 +1,7 @@
 # LifeSilo
 
-LifeSilo keeps a household's store of food, water and essentials. It answers three questions:
+LifeSilo is a home emergency preparedness tool. It keeps a household's store of food, water and
+other supplies, from garbage bags to batteries, and answers three questions:
 
 1. **What do we hold, and how long would it last?** Days of cover, need by need.
 2. **What do we buy next?** The shortfall against a goal of so many days.
@@ -132,6 +133,7 @@ is loaded or imported.
 
 Planned, and left out of this first version on purpose:
 
+- Medicines and first aid, with expiry dates and what each person takes.
 - Shelf-life guidance for common items.
 - Barcode entry.
 - Installing it as an offline web app.
