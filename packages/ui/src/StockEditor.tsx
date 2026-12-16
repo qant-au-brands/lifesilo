@@ -1,4 +1,4 @@
-import {lotsOf, type Need, type Priority, type Product, productsOf, useOrder} from '@lifesilo/core';
+import {fromMenu, lotsOf, type Need, type Priority, type Product, productsOf, useOrder} from '@lifesilo/core';
 import {type FormEvent, useState} from 'react';
 import type {PanelProps} from './App.tsx';
 import {money, qty} from './format.ts';
@@ -84,7 +84,7 @@ function NeedBlock({need, state, act}: PanelProps & {need: Need}) {
   return (
     <article className="need-block">
       <h3>
-        {need.name} <span className="meta">({need.category}, in {need.measure}{need.perDay ? `, ${qty(need.perDay)} a day` : ''}
+        {need.name} <span className="meta">({need.category}, in {need.measure}{need.perDay ? `, ${qty(need.perDay)} a day${fromMenu(state, need) ? ' from the menu' : ''}` : ''}
         {need.fixedTarget !== null ? `, fixed target ${qty(need.fixedTarget)}` : ''}, priority {need.priority})</span>
       </h3>
       {products.length > 0 && (

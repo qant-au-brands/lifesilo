@@ -1,16 +1,22 @@
+import {fromMenu, recipeById, syncMenuRates} from './menu.ts';
 import {
+  type Ingredient,
   isBestBefore,
   isDay,
   type Lot,
   type LogKind,
+  MEALS,
+  type Meal,
+  type MenuSlot,
   type Need,
   type Pet,
   type Priority,
   type Product,
+  type Recipe,
   type State,
   tidy,
 } from './model.ts';
-import {lotsOf, needById, productById, productsOf, useOrder} from './stock.ts';
+import {held, lotsOf, needById, productById, productsOf, useOrder} from './stock.ts';
 
 /** Every change to the record is one of these. The server applies them; the tests drive them. */
 export type Action =
@@ -26,7 +32,17 @@ export type Action =
   | {type: 'useNeed'; needId: number; amount: number; note?: string}
   | {type: 'correct'; lotId: number; qty: number; note: string}
   | {type: 'discard'; lotId: number; qty: number; note?: string}
-  | {type: 'applyTicks'; ticks: Record<string, number>};
+  | {type: 'applyTicks'; ticks: Record<string, number>}
+  | {type: 'addRecipe'; recipe: RecipeFields}
+  | {type: 'updateRecipe'; id: number; recipe: Partial<RecipeFields>}
+  | {type: 'removeRecipe'; id: number}
+  | {type: 'setMenu'; days: number; slots: {day: number; meal: Meal; recipeId: number}[]}
+  | {type: 'eatMeal'; recipeId: number; note?: string};
+
+export interface RecipeFields {
+  name: string;
+  ingredients: Ingredient[];
+}
 
 export interface NeedFields {
   name: string;
@@ -100,6 +116,21 @@ export function applyAction(state: State, action: Action, today: string): State 
       break;
     case 'applyTicks':
       applyTicks(next, action.ticks, today);
+      break;
+    case 'addRecipe':
+      addRecipe(next, action.recipe);
+      break;
+    case 'updateRecipe':
+      updateRecipe(next, action.id, action.recipe);
+      break;
+    case 'removeRecipe':
+      removeRecipe(next, action.id);
+      break;
+    case 'setMenu':
+      setMenu(next, action.days, action.slots);
+      break;
+    case 'eatMeal':
+      eatMeal(next, action.recipeId, today, action.note);
       break;
     default:
       fail(`unknown action ${(action as {type: unknown}).type}`);
@@ -212,7 +243,10 @@ function updateNeed(state: State, id: number, f: Partial<NeedFields>): void {
   }
   if (f.category !== undefined) need.category = text(f.category, 'category').toLowerCase();
   if (f.measure !== undefined) need.measure = text(f.measure, 'measure');
-  if (f.perDay !== undefined) need.perDay = f.perDay === null ? null : positive(f.perDay, 'daily use');
+  if (f.perDay !== undefined) {
+    if (fromMenu(state, need)) fail(`${need.name}: its daily use comes from the menu`);
+    need.perDay = f.perDay === null ? null : positive(f.perDay, 'daily use');
+  }
   if (f.fixedTarget !== undefined) need.fixedTarget = nonNegativeOrNull(f.fixedTarget, 'fixed target');
   if (f.priority !== undefined) need.priority = priority(f.priority);
   if (f.location !== undefined) need.location = f.location?.trim() || null;
@@ -222,6 +256,8 @@ function removeNeed(state: State, id: number): void {
   const need = needOf(state, id);
   const products = productsOf(state, need);
   if (products.length) fail(`${need.name} still has products: ${products.map(p => p.name).join(', ')}`);
+  const recipes = state.recipes.filter(r => r.ingredients.some(i => i.needId === id));
+  if (recipes.length) fail(`${need.name} is in recipes: ${recipes.map(r => r.name).join(', ')}`);
   state.needs = state.needs.filter(n => n.id !== id);
 }
 
@@ -353,4 +389,78 @@ function applyTicks(state: State, ticks: Record<string, number>, today: string):
     log(state, 'use', productOf(state, lot.productId), count, lot.id, today, 'ticked');
   }
   dropEmptyLots(state);
+}
+
+// ---- recipes and the menu ---------------------------------------------------
+
+function recipeOf(state: State, id: number): Recipe {
+  return recipeById(state, id) ?? fail(`no recipe with id ${id}`);
+}
+
+function ingredients(state: State, list: unknown): Ingredient[] {
+  if (!Array.isArray(list) || !list.length) fail('a recipe needs at least one ingredient');
+  const seen = new Set<number>();
+  return list.map((i: Partial<Ingredient>) => {
+    const need = needOf(state, i?.needId as number);
+    if (seen.has(need.id)) fail(`${need.name} is in the recipe twice`);
+    seen.add(need.id);
+    return {needId: need.id, amount: positive(i.amount, `the amount of ${need.name}`)};
+  });
+}
+
+function addRecipe(state: State, f: RecipeFields): void {
+  const name = text(f.name, 'recipe name');
+  uniqueName(state.recipes, name, 'recipe');
+  state.recipes.push({id: takeId(state), name, ingredients: ingredients(state, f.ingredients)});
+}
+
+function updateRecipe(state: State, id: number, f: Partial<RecipeFields>): void {
+  const recipe = recipeOf(state, id);
+  if (f.name !== undefined) {
+    const name = text(f.name, 'recipe name');
+    uniqueName(state.recipes, name, 'recipe', id);
+    recipe.name = name;
+  }
+  if (f.ingredients !== undefined) recipe.ingredients = ingredients(state, f.ingredients);
+  syncMenuRates(state);
+}
+
+function removeRecipe(state: State, id: number): void {
+  const recipe = recipeOf(state, id);
+  if (state.menu.slots.some(s => s.recipeId === id)) fail(`${recipe.name} is on the menu; take it off first`);
+  state.recipes = state.recipes.filter(r => r.id !== id);
+}
+
+/** Replaces the menu: the cycle's length and every meal in it. Daily use follows from it. */
+function setMenu(state: State, days: number, slots: MenuSlot[]): void {
+  if (!Number.isInteger(days) || days < 1 || days > 366) fail('the menu must be 1 to 366 days long');
+  if (!Array.isArray(slots)) fail('the menu needs a list of meals');
+  const taken = new Set<string>();
+  state.menu = {
+    days,
+    slots: slots.map(s => {
+      if (!Number.isInteger(s?.day) || s.day < 1 || s.day > days) fail(`day ${String(s?.day)} is not in a ${days}-day menu`);
+      if (!MEALS.includes(s.meal)) fail(`meal must be one of ${MEALS.join(', ')}`);
+      const key = `${s.day} ${s.meal}`;
+      if (taken.has(key)) fail(`day ${s.day} already has a ${s.meal}`);
+      taken.add(key);
+      return {day: s.day, meal: s.meal, recipeId: recipeOf(state, s.recipeId).id};
+    }),
+  };
+  syncMenuRates(state);
+}
+
+/**
+ * Cooks a recipe: each ingredient is taken from the stock earliest best-before first, logged as
+ * use with the recipe's name. Every ingredient is checked first, so a short one changes nothing.
+ */
+function eatMeal(state: State, recipeId: number, today: string, note?: string): void {
+  const recipe = recipeOf(state, recipeId);
+  const short = recipe.ingredients
+    .map(i => ({need: needOf(state, i.needId), amount: i.amount}))
+    .filter(({need, amount}) => held(state, need) < amount)
+    .map(({need, amount}) => `${need.name} needs ${tidy(amount)} ${need.measure}, ${held(state, need)} held`);
+  if (short.length) fail(`nothing changed: ${short.join('; ')}`);
+  const why = note?.trim() ? `${recipe.name}: ${note.trim()}` : recipe.name;
+  for (const i of recipe.ingredients) useNeed(state, i.needId, i.amount, today, why);
 }

@@ -34,7 +34,7 @@ describe('targets and days of cover', () => {
     expect(rated.slice(0, 3).map(r => [r.need.name, Number(r.days.toFixed(3))])).toEqual([
       ['Arepa flour', 0],
       ['Water', 4.462],
-      ['Cat food', 8],
+      ['Baked beans', 7], // 1590 g at the menu's 1590 g a week
     ]);
     expect(unrated.map(n => n.name)).toEqual(['Butane canister', 'Coffee or tea', 'Honey', 'Staminade', 'Stock cubes', 'Sugar', 'Vegemite']);
   });
@@ -60,7 +60,7 @@ describe('the sample household', () => {
     const view = shoppingView(household(), 14);
     expect(view.rows.map(r => [r.need.name, r.short])).toEqual([
       ['Arepa flour', 1600],
-      ['Baked beans', 90],
+      ['Baked beans', 1590],
       ['Cat food', 36],
       ['Tinned fish', 2],
       ['Tinned vegetables', 1],

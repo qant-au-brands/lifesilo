@@ -4,12 +4,13 @@ import {loadState, type Loaded, sendAction} from './api.ts';
 import {CoverPanel} from './CoverPanel.tsx';
 import {HouseholdPanel} from './HouseholdPanel.tsx';
 import {LogPanel} from './LogPanel.tsx';
+import {MenuPanel} from './MenuPanel.tsx';
 import {ShoppingPanel} from './ShoppingPanel.tsx';
 import {StockEditor} from './StockEditor.tsx';
 import {StockPanel} from './StockPanel.tsx';
 import {TickSheet} from './TickSheet.tsx';
 
-const TABS = ['Stock', 'To buy', 'Cover', 'Tick list', 'Manage', 'Household', 'Log'] as const;
+const TABS = ['Stock', 'To buy', 'Cover', 'Menu', 'Tick list', 'Manage', 'Household', 'Log'] as const;
 type Tab = (typeof TABS)[number];
 
 export interface PanelProps {
@@ -74,6 +75,7 @@ export function App() {
       {tab === 'Stock' && <StockPanel {...props} />}
       {tab === 'To buy' && <ShoppingPanel {...props} />}
       {tab === 'Cover' && <CoverPanel {...props} />}
+      {tab === 'Menu' && <MenuPanel {...props} />}
       {tab === 'Tick list' && <TickSheet {...props} />}
       {tab === 'Manage' && <StockEditor {...props} />}
       {tab === 'Household' && <HouseholdPanel {...props} />}

@@ -4,7 +4,8 @@ LifeSilo keeps a household's store of food, water and essentials. It answers thr
 
 1. **What do we hold, and how long would it last?** Days of cover, need by need.
 2. **What do we buy next?** The shortfall against a goal of so many days.
-3. **What do we use first?** Every dated pack, earliest best-before first.
+3. **What do we eat, and in what order?** A menu checked against the stock, and every dated
+   pack used earliest best-before first.
 
 The idea is that the store is the household's own supermarket. You take from it for ordinary
 cooking and the weekly shop buys back what you took, so nothing is stored and forgotten.
@@ -32,6 +33,13 @@ need it is the time the power or the network is down. The whole record is one JS
 - **A printable tick list.** One box per pack on hand, named by the product it actually is, in
   the order to use it. Tick boxes on paper as packs are taken, tick the same boxes on screen,
   and apply them. Every tick is checked before any is applied.
+- **Recipes and a menu.** A recipe is a meal made from needs, each in the need's own measure
+  (half a tin is 0.5). The menu places recipes in a cycle of days that repeats, by breakfast,
+  lunch, dinner and snacks. A need the menu uses takes its daily use from the menu, so the menu
+  and the targets cannot disagree; other needs (water, pets, household) keep the daily use you
+  give them. The menu is checked against the stock: how many cycles each need covers, and the
+  first meal it would go short at. Eating a meal takes every ingredient from the stock in
+  best-before order, or changes nothing if any is short.
 - **Export and import** of the whole record as JSON. An import is checked in full and refused,
   with every problem listed, if anything in it is wrong.
 
@@ -56,16 +64,17 @@ The record is `household.json` in the data folder: `data/` in this folder unless
 ## The Sample Household
 
 `fixtures/household.json` is a real household's record: two people, two large dogs and two
-cats, at a 7-day goal, after one week of use in December 2026. Its daily figures are the
-household's own estimates. It has no prices and no best-before dates yet. The tests use it for
+cats, at a 7-day goal, after one week of use in December 2026, with the week of meals it was
+planned around. Its food figures come from that menu; water, pet food and household figures are
+the household's own estimates. It has no prices and no best-before dates yet. The tests use it for
 known values: at 7 days it is short of 33 L of water, 800 g of arepa flour and one pack of coffee
-or tea.
+or tea, and the menu goes short of arepa flour at the first breakfast.
 
 ## Layout
 
 | Path | What it holds |
 |---|---|
-| `packages/core` | The record's types, every change as an action (`actions.ts`), stock sums (`stock.ts`), the views (`views.ts`) and the import check (`validate.ts`). No I/O. |
+| `packages/core` | The record's types, every change as an action (`actions.ts`), stock sums (`stock.ts`), the views (`views.ts`), the menu and its check (`menu.ts`) and the import check (`validate.ts`). No I/O. |
 | `packages/server` | The local HTTP server and the record on disk (`store.ts`). |
 | `packages/ui` | The React interface, one file per tab. It calls the core's view functions itself. |
 | `fixtures` | The sample household. |
@@ -85,14 +94,13 @@ place.
 | `GET /api/export` | The record as a download |
 | `POST /api/import` | Replaces the record after checking it; 400 with every problem if it fails |
 
-POST bodies must be `application/json`.
+POST bodies must be `application/json`. A record saved by an older version is upgraded when it
+is loaded or imported.
 
 ## Not Yet
 
 Planned, and left out of this first version on purpose:
 
-- Meals and recipes with quantities, with the week's use worked out from the menu and checked
-  against the stock.
 - A buying plan spread over several shops or held to a budget per shop.
 - Shelf-life guidance for common items.
 - Barcode entry.

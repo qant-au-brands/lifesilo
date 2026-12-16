@@ -200,9 +200,28 @@ tr.short td {
   margin: 10px 0;
 }
 
-.need-block h3 {
+.need-block h3,
+.need-block h4 {
   margin: 4px 0;
   font-size: 1rem;
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+.menu-grid th {
+  text-transform: capitalize;
+}
+
+.menu-grid select {
+  max-width: 14rem;
+}
+
+.recipe-form {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0;
 }
 
 .product {

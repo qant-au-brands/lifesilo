@@ -6,9 +6,13 @@
  * its size in the need's measure: a 1.5 L bottle is worth 1.5 of Water. A lot is one purchase of
  * a product, counted in packs, with an optional best-before date. Needs never hold stock
  * themselves; what a need holds is the sum of its products' lots.
+ *
+ * A recipe is a meal made from needs, each in the need's own measure (half a tin is 0.5). The menu
+ * places recipes in a cycle of days that repeats; a need the menu uses takes its daily use from
+ * the menu, so the two cannot disagree.
  */
 
-export const STATE_VERSION = 1;
+export const STATE_VERSION = 2;
 
 export type Priority = 1 | 2 | 3;
 
@@ -81,6 +85,34 @@ export interface LogEntry {
   note: string;
 }
 
+export interface Ingredient {
+  needId: number;
+  /** How much of the need's measure the recipe takes. */
+  amount: number;
+}
+
+export interface Recipe {
+  id: number;
+  name: string;
+  ingredients: Ingredient[];
+}
+
+export const MEALS = ['breakfast', 'lunch', 'dinner', 'snacks'] as const;
+export type Meal = (typeof MEALS)[number];
+
+export interface MenuSlot {
+  /** 1 to the menu's days. */
+  day: number;
+  meal: Meal;
+  recipeId: number;
+}
+
+export interface Menu {
+  /** Length of the cycle in days; the cycle repeats. */
+  days: number;
+  slots: MenuSlot[];
+}
+
 export interface State {
   version: typeof STATE_VERSION;
   household: Household;
@@ -88,6 +120,8 @@ export interface State {
   products: Product[];
   lots: Lot[];
   log: LogEntry[];
+  recipes: Recipe[];
+  menu: Menu;
   nextId: number;
 }
 
@@ -99,6 +133,8 @@ export function emptyState(name = 'My household'): State {
     products: [],
     lots: [],
     log: [],
+    recipes: [],
+    menu: {days: 7, slots: []},
     nextId: 1,
   };
 }

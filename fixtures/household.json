@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "household": {
     "name": "Adam and Paula",
     "people": 2,
@@ -51,7 +51,7 @@
       "name": "Pasta",
       "category": "food",
       "measure": "g",
-      "perDay": 107.1429,
+      "perDay": 107.142857,
       "fixedTarget": null,
       "priority": 1,
       "location": null
@@ -61,7 +61,7 @@
       "name": "Rice",
       "category": "food",
       "measure": "g",
-      "perDay": 85.7143,
+      "perDay": 85.714286,
       "fixedTarget": null,
       "priority": 1,
       "location": null
@@ -71,7 +71,7 @@
       "name": "Arepa flour",
       "category": "food",
       "measure": "g",
-      "perDay": 114.2857,
+      "perDay": 114.285714,
       "fixedTarget": null,
       "priority": 1,
       "location": null
@@ -81,7 +81,7 @@
       "name": "Bread flour",
       "category": "food",
       "measure": "g",
-      "perDay": 142.8571,
+      "perDay": 142.857143,
       "fixedTarget": null,
       "priority": 1,
       "location": null
@@ -91,7 +91,7 @@
       "name": "Yeast",
       "category": "food",
       "measure": "sachet",
-      "perDay": 0.2857,
+      "perDay": 0.285714,
       "fixedTarget": null,
       "priority": 1,
       "location": null
@@ -101,7 +101,7 @@
       "name": "Oats",
       "category": "food",
       "measure": "g",
-      "perDay": 43,
+      "perDay": 45,
       "fixedTarget": null,
       "priority": 1,
       "location": null
@@ -121,7 +121,7 @@
       "name": "Tinned tomatoes",
       "category": "food",
       "measure": "can",
-      "perDay": 0.4286,
+      "perDay": 0.428571,
       "fixedTarget": null,
       "priority": 1,
       "location": null
@@ -131,7 +131,7 @@
       "name": "Pasta sauce",
       "category": "food",
       "measure": "jar",
-      "perDay": 0.2857,
+      "perDay": 0.285714,
       "fixedTarget": null,
       "priority": 1,
       "location": null
@@ -141,7 +141,7 @@
       "name": "Tinned beans",
       "category": "food",
       "measure": "can",
-      "perDay": 0.4286,
+      "perDay": 0.428571,
       "fixedTarget": null,
       "priority": 1,
       "location": null
@@ -151,7 +151,7 @@
       "name": "Baked beans",
       "category": "food",
       "measure": "g",
-      "perDay": 120,
+      "perDay": 227.142857,
       "fixedTarget": null,
       "priority": 1,
       "location": null
@@ -161,7 +161,7 @@
       "name": "Tinned fish",
       "category": "food",
       "measure": "can",
-      "perDay": 0.4286,
+      "perDay": 0.428571,
       "fixedTarget": null,
       "priority": 1,
       "location": null
@@ -171,7 +171,7 @@
       "name": "Tinned meal",
       "category": "food",
       "measure": "can",
-      "perDay": 0.4286,
+      "perDay": 0.428571,
       "fixedTarget": null,
       "priority": 1,
       "location": null
@@ -181,7 +181,7 @@
       "name": "Tinned vegetables",
       "category": "food",
       "measure": "can",
-      "perDay": 0.4286,
+      "perDay": 0.428571,
       "fixedTarget": null,
       "priority": 1,
       "location": null
@@ -211,7 +211,7 @@
       "name": "Crackers",
       "category": "food",
       "measure": "g",
-      "perDay": 71.4286,
+      "perDay": 71.428571,
       "fixedTarget": null,
       "priority": 2,
       "location": null
@@ -221,7 +221,7 @@
       "name": "Tinned fruit",
       "category": "food",
       "measure": "can",
-      "perDay": 0.4286,
+      "perDay": 0.428571,
       "fixedTarget": null,
       "priority": 2,
       "location": null
@@ -231,7 +231,7 @@
       "name": "Peanut butter",
       "category": "food",
       "measure": "g",
-      "perDay": 26.9643,
+      "perDay": 26.964286,
       "fixedTarget": null,
       "priority": 2,
       "location": null
@@ -241,7 +241,7 @@
       "name": "Breakfast biscuits",
       "category": "food",
       "measure": "box",
-      "perDay": 0.1429,
+      "perDay": 0.142857,
       "fixedTarget": null,
       "priority": 3,
       "location": null
@@ -251,7 +251,7 @@
       "name": "Protein nut bars",
       "category": "food",
       "measure": "box",
-      "perDay": 0.1429,
+      "perDay": 0.142857,
       "fixedTarget": null,
       "priority": 3,
       "location": null
@@ -261,7 +261,7 @@
       "name": "Long-life juice",
       "category": "food",
       "measure": "L",
-      "perDay": 0.2857,
+      "perDay": 0.285714,
       "fixedTarget": null,
       "priority": 3,
       "location": null
@@ -1354,5 +1354,420 @@
       "note": ""
     }
   ],
-  "nextId": 117
+  "recipes": [
+    {
+      "id": 117,
+      "name": "Arepas with baked beans",
+      "ingredients": [
+        {
+          "needId": 18,
+          "amount": 200
+        },
+        {
+          "needId": 45,
+          "amount": 250
+        }
+      ]
+    },
+    {
+      "id": 118,
+      "name": "Arepas with tuna",
+      "ingredients": [
+        {
+          "needId": 18,
+          "amount": 200
+        },
+        {
+          "needId": 50,
+          "amount": 0.5
+        }
+      ]
+    },
+    {
+      "id": 119,
+      "name": "Porridge with tinned fruit",
+      "ingredients": [
+        {
+          "needId": 26,
+          "amount": 105
+        },
+        {
+          "needId": 72,
+          "amount": 1
+        },
+        {
+          "needId": 30,
+          "amount": 0.5
+        }
+      ]
+    },
+    {
+      "id": 120,
+      "name": "Crackers with tuna",
+      "ingredients": [
+        {
+          "needId": 68,
+          "amount": 125
+        },
+        {
+          "needId": 50,
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": 121,
+      "name": "Fresh loaf with peanut butter",
+      "ingredients": [
+        {
+          "needId": 20,
+          "amount": 500
+        },
+        {
+          "needId": 23,
+          "amount": 1
+        },
+        {
+          "needId": 75,
+          "amount": 94.375
+        }
+      ]
+    },
+    {
+      "id": 122,
+      "name": "Rest of the loaf with tuna",
+      "ingredients": [
+        {
+          "needId": 50,
+          "amount": 0.5
+        }
+      ]
+    },
+    {
+      "id": 123,
+      "name": "Crackers with baked beans",
+      "ingredients": [
+        {
+          "needId": 68,
+          "amount": 125
+        },
+        {
+          "needId": 45,
+          "amount": 420
+        }
+      ]
+    },
+    {
+      "id": 124,
+      "name": "Pizza with pasta sauce",
+      "ingredients": [
+        {
+          "needId": 20,
+          "amount": 500
+        },
+        {
+          "needId": 23,
+          "amount": 1
+        },
+        {
+          "needId": 37,
+          "amount": 0.5
+        }
+      ]
+    },
+    {
+      "id": 125,
+      "name": "Crackers with peanut butter",
+      "ingredients": [
+        {
+          "needId": 68,
+          "amount": 125
+        },
+        {
+          "needId": 75,
+          "amount": 94.375
+        }
+      ]
+    },
+    {
+      "id": 126,
+      "name": "Spaghetti with tomatoes and beans",
+      "ingredients": [
+        {
+          "needId": 12,
+          "amount": 187.5
+        },
+        {
+          "needId": 33,
+          "amount": 1
+        },
+        {
+          "needId": 41,
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": 127,
+      "name": "Rice with a tinned meal and vegetables",
+      "ingredients": [
+        {
+          "needId": 15,
+          "amount": 200
+        },
+        {
+          "needId": 54,
+          "amount": 1
+        },
+        {
+          "needId": 58,
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": 128,
+      "name": "Spaghetti with pasta sauce and beans",
+      "ingredients": [
+        {
+          "needId": 12,
+          "amount": 187.5
+        },
+        {
+          "needId": 37,
+          "amount": 1
+        },
+        {
+          "needId": 41,
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": 129,
+      "name": "Tuna rice with tomatoes and vegetables",
+      "ingredients": [
+        {
+          "needId": 15,
+          "amount": 200
+        },
+        {
+          "needId": 50,
+          "amount": 1
+        },
+        {
+          "needId": 33,
+          "amount": 1
+        },
+        {
+          "needId": 58,
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": 130,
+      "name": "Spaghetti with tomatoes, beans and sauce",
+      "ingredients": [
+        {
+          "needId": 12,
+          "amount": 187.5
+        },
+        {
+          "needId": 33,
+          "amount": 1
+        },
+        {
+          "needId": 41,
+          "amount": 1
+        },
+        {
+          "needId": 37,
+          "amount": 0.5
+        }
+      ]
+    },
+    {
+      "id": 131,
+      "name": "Spaghetti with a tinned meal",
+      "ingredients": [
+        {
+          "needId": 12,
+          "amount": 187.5
+        },
+        {
+          "needId": 54,
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": 132,
+      "name": "Between meals",
+      "ingredients": [
+        {
+          "needId": 78,
+          "amount": 0.142857
+        },
+        {
+          "needId": 81,
+          "amount": 0.142857
+        },
+        {
+          "needId": 84,
+          "amount": 0.285714
+        },
+        {
+          "needId": 30,
+          "amount": 0.285714
+        }
+      ]
+    }
+  ],
+  "menu": {
+    "days": 7,
+    "slots": [
+      {
+        "day": 1,
+        "meal": "breakfast",
+        "recipeId": 117
+      },
+      {
+        "day": 1,
+        "meal": "lunch",
+        "recipeId": 120
+      },
+      {
+        "day": 1,
+        "meal": "dinner",
+        "recipeId": 126
+      },
+      {
+        "day": 1,
+        "meal": "snacks",
+        "recipeId": 132
+      },
+      {
+        "day": 2,
+        "meal": "breakfast",
+        "recipeId": 119
+      },
+      {
+        "day": 2,
+        "meal": "lunch",
+        "recipeId": 121
+      },
+      {
+        "day": 2,
+        "meal": "dinner",
+        "recipeId": 127
+      },
+      {
+        "day": 2,
+        "meal": "snacks",
+        "recipeId": 132
+      },
+      {
+        "day": 3,
+        "meal": "breakfast",
+        "recipeId": 118
+      },
+      {
+        "day": 3,
+        "meal": "lunch",
+        "recipeId": 122
+      },
+      {
+        "day": 3,
+        "meal": "dinner",
+        "recipeId": 128
+      },
+      {
+        "day": 3,
+        "meal": "snacks",
+        "recipeId": 132
+      },
+      {
+        "day": 4,
+        "meal": "breakfast",
+        "recipeId": 119
+      },
+      {
+        "day": 4,
+        "meal": "lunch",
+        "recipeId": 123
+      },
+      {
+        "day": 4,
+        "meal": "dinner",
+        "recipeId": 129
+      },
+      {
+        "day": 4,
+        "meal": "snacks",
+        "recipeId": 132
+      },
+      {
+        "day": 5,
+        "meal": "breakfast",
+        "recipeId": 117
+      },
+      {
+        "day": 5,
+        "meal": "lunch",
+        "recipeId": 124
+      },
+      {
+        "day": 5,
+        "meal": "dinner",
+        "recipeId": 130
+      },
+      {
+        "day": 5,
+        "meal": "snacks",
+        "recipeId": 132
+      },
+      {
+        "day": 6,
+        "meal": "breakfast",
+        "recipeId": 119
+      },
+      {
+        "day": 6,
+        "meal": "lunch",
+        "recipeId": 123
+      },
+      {
+        "day": 6,
+        "meal": "dinner",
+        "recipeId": 127
+      },
+      {
+        "day": 6,
+        "meal": "snacks",
+        "recipeId": 132
+      },
+      {
+        "day": 7,
+        "meal": "breakfast",
+        "recipeId": 117
+      },
+      {
+        "day": 7,
+        "meal": "lunch",
+        "recipeId": 125
+      },
+      {
+        "day": 7,
+        "meal": "dinner",
+        "recipeId": 131
+      },
+      {
+        "day": 7,
+        "meal": "snacks",
+        "recipeId": 132
+      }
+    ]
+  },
+  "nextId": 133
 }

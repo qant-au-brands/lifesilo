@@ -1,4 +1,4 @@
-import {isBestBefore, isDay, type State, STATE_VERSION} from './model.ts';
+import {isBestBefore, isDay, MEALS, type State, STATE_VERSION} from './model.ts';
 
 const LOG_KINDS = new Set(['buy', 'use', 'correction', 'discard']);
 
@@ -17,11 +17,24 @@ const isStr = (v: unknown): v is string => typeof v === 'string';
 const isId = (v: unknown): v is number => Number.isInteger(v) && (v as number) > 0;
 
 /**
+ * Brings an older record up to the current version. Version 1 had no recipes and no menu; it
+ * gains an empty list and an empty 7-day menu. Anything else is returned unchanged.
+ */
+export function upgradeRecord(value: unknown): unknown {
+  if (isObj(value) && value.version === 1) {
+    return {...value, version: STATE_VERSION, recipes: [], menu: {days: 7, slots: []}};
+  }
+  return value;
+}
+
+/**
  * Checks a parsed JSON value is a whole, consistent record: the shape of every field, ids
  * unique and below nextId, and every product, lot and log entry pointing at something real.
- * Returns it typed, or throws a RecordError listing what is wrong.
+ * An older version is upgraded first. Returns it typed, or throws a RecordError listing what is
+ * wrong.
  */
-export function validateState(value: unknown): State {
+export function validateState(input: unknown): State {
+  const value = upgradeRecord(input);
   const problems: string[] = [];
   const need = (ok: boolean, message: string) => {
     if (!ok) problems.push(message);
@@ -38,9 +51,11 @@ export function validateState(value: unknown): State {
     need(h.goalDays === null || (Number.isInteger(h.goalDays) && (h.goalDays as number) > 0), 'household.goalDays must be null or a whole number of days');
   }
 
-  const lists = ['needs', 'products', 'lots', 'log'] as const;
+  const lists = ['needs', 'products', 'lots', 'log', 'recipes'] as const;
   for (const key of lists) need(Array.isArray(value[key]), `${key} must be a list`);
   need(isId(value.nextId), 'nextId must be a whole number above zero');
+  const menu = value.menu;
+  need(isObj(menu) && Number.isInteger(menu.days) && (menu.days as number) >= 1 && (menu.days as number) <= 366 && Array.isArray(menu.slots), 'menu must be {days: 1 to 366, slots: [...]}');
   if (problems.length) throw new RecordError(problems);
 
   const ids = new Set<number>();
@@ -100,7 +115,39 @@ export function validateState(value: unknown): State {
     need(isStr(e.note), `${at}.note must be text`);
   });
 
-  for (const [key, label] of [['needs', 'need'], ['products', 'product']] as const) {
+  const recipeIds = new Set<number>();
+  (value.recipes as unknown[]).forEach((r, i) => {
+    const at = `recipes[${i}]`;
+    if (!isObj(r)) return problems.push(`${at} is not an object`);
+    claim(r.id, at);
+    recipeIds.add(r.id as number);
+    need(isStr(r.name) && r.name.trim() !== '', `${at}.name is required`);
+    if (!Array.isArray(r.ingredients) || !r.ingredients.length) return problems.push(`${at}.ingredients must be a list of at least one`);
+    const seen = new Set<unknown>();
+    r.ingredients.forEach((g: unknown, j: number) => {
+      const where = `${at}.ingredients[${j}]`;
+      if (!isObj(g)) return problems.push(`${where} is not an object`);
+      need(needIds.has(g.needId as number), `${where}.needId does not match a need`);
+      need(!seen.has(g.needId), `${where}: need ${String(g.needId)} is in the recipe twice`);
+      seen.add(g.needId);
+      need(isNum(g.amount) && g.amount > 0, `${where}.amount must be more than zero`);
+    });
+  });
+
+  const {days, slots} = menu as {days: number; slots: unknown[]};
+  const taken = new Set<string>();
+  slots.forEach((s, i) => {
+    const at = `menu.slots[${i}]`;
+    if (!isObj(s)) return problems.push(`${at} is not an object`);
+    need(Number.isInteger(s.day) && (s.day as number) >= 1 && (s.day as number) <= days, `${at}.day must be 1 to ${days}`);
+    need(MEALS.includes(s.meal as never), `${at}.meal must be one of ${MEALS.join(', ')}`);
+    need(recipeIds.has(s.recipeId as number), `${at}.recipeId does not match a recipe`);
+    const key = `${String(s.day)} ${String(s.meal)}`;
+    need(!taken.has(key), `${at}: day ${String(s.day)} has more than one ${String(s.meal)}`);
+    taken.add(key);
+  });
+
+  for (const [key, label] of [['needs', 'need'], ['products', 'product'], ['recipes', 'recipe']] as const) {
     const seen = new Set<string>();
     for (const x of value[key] as Obj[]) {
       const name = isStr(x?.name) ? x.name.toLowerCase() : '';
