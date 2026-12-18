@@ -105,7 +105,6 @@ function ShopPlan({state, goal}: {state: State; goal: number | null}) {
                       {shop.lines.map(l => (
                         <li key={l.product.id}>
                           {l.packs} x {l.product.name}
-                          {l.cost === null && <em> (no price)</em>}
                         </li>
                       ))}
                     </ul>
