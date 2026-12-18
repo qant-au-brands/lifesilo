@@ -18,13 +18,23 @@ const isId = (v: unknown): v is number => Number.isInteger(v) && (v as number) >
 
 /**
  * Brings an older record up to the current version. Version 1 had no recipes and no menu; it
- * gains an empty list and an empty 7-day menu. Anything else is returned unchanged.
+ * gains an empty list and an empty 7-day menu. Version 2 recipes had no emergency flag and no
+ * meals: each becomes an emergency meal suiting the meals it fills on the menu, or breakfast,
+ * lunch and dinner when it is not on the menu. Anything else is returned unchanged.
  */
 export function upgradeRecord(value: unknown): unknown {
-  if (isObj(value) && value.version === 1) {
-    return {...value, version: STATE_VERSION, recipes: [], menu: {days: 7, slots: []}};
+  let v = value;
+  if (isObj(v) && v.version === 1) v = {...v, version: 2, recipes: [], menu: {days: 7, slots: []}};
+  if (isObj(v) && v.version === 2 && Array.isArray(v.recipes) && isObj(v.menu) && Array.isArray(v.menu.slots)) {
+    const slots = v.menu.slots as Obj[];
+    const recipes = (v.recipes as unknown[]).map(r => {
+      if (!isObj(r)) return r;
+      const meals = MEALS.filter(m => slots.some(s => isObj(s) && s.recipeId === r.id && s.meal === m));
+      return {id: r.id, name: r.name, emergency: true, meals, ingredients: r.ingredients};
+    });
+    v = {...v, version: STATE_VERSION, recipes};
   }
-  return value;
+  return v;
 }
 
 /**
@@ -116,12 +126,19 @@ export function validateState(input: unknown): State {
   });
 
   const recipeIds = new Set<number>();
+  const emergencyIds = new Set<number>();
   (value.recipes as unknown[]).forEach((r, i) => {
     const at = `recipes[${i}]`;
     if (!isObj(r)) return problems.push(`${at} is not an object`);
     claim(r.id, at);
     recipeIds.add(r.id as number);
     need(isStr(r.name) && r.name.trim() !== '', `${at}.name is required`);
+    need(typeof r.emergency === 'boolean', `${at}.emergency must be true or false`);
+    if (r.emergency) emergencyIds.add(r.id as number);
+    need(
+      Array.isArray(r.meals) && r.meals.every(m => MEALS.includes(m as never)) && new Set(r.meals).size === r.meals.length,
+      `${at}.meals must be a list of ${MEALS.join(', ')}, each once`,
+    );
     if (!Array.isArray(r.ingredients) || !r.ingredients.length) return problems.push(`${at}.ingredients must be a list of at least one`);
     const seen = new Set<unknown>();
     r.ingredients.forEach((g: unknown, j: number) => {
@@ -141,7 +158,8 @@ export function validateState(input: unknown): State {
     if (!isObj(s)) return problems.push(`${at} is not an object`);
     need(Number.isInteger(s.day) && (s.day as number) >= 1 && (s.day as number) <= days, `${at}.day must be 1 to ${days}`);
     need(MEALS.includes(s.meal as never), `${at}.meal must be one of ${MEALS.join(', ')}`);
-    need(recipeIds.has(s.recipeId as number), `${at}.recipeId does not match a recipe`);
+    if (!recipeIds.has(s.recipeId as number)) problems.push(`${at}.recipeId does not match a recipe`);
+    else need(emergencyIds.has(s.recipeId as number), `${at}.recipeId is not an emergency meal`);
     const key = `${String(s.day)} ${String(s.meal)}`;
     need(!taken.has(key), `${at}: day ${String(s.day)} has more than one ${String(s.meal)}`);
     taken.add(key);

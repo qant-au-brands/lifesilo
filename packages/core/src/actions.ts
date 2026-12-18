@@ -42,6 +42,10 @@ export type Action =
 export interface RecipeFields {
   name: string;
   ingredients: Ingredient[];
+  /** Off unless given: only an emergency meal can go on the menu. */
+  emergency?: boolean;
+  /** The meals it suits; empty or left out means breakfast, lunch or dinner. */
+  meals?: Meal[];
 }
 
 export interface NeedFields {
@@ -411,7 +415,24 @@ function ingredients(state: State, list: unknown): Ingredient[] {
 function addRecipe(state: State, f: RecipeFields): void {
   const name = text(f.name, 'recipe name');
   uniqueName(state.recipes, name, 'recipe');
-  state.recipes.push({id: takeId(state), name, ingredients: ingredients(state, f.ingredients)});
+  state.recipes.push({
+    id: takeId(state),
+    name,
+    emergency: flag(f.emergency ?? false, 'emergency'),
+    meals: mealList(f.meals ?? []),
+    ingredients: ingredients(state, f.ingredients),
+  });
+}
+
+function flag(value: unknown, what: string): boolean {
+  if (typeof value !== 'boolean') fail(`${what} must be true or false`);
+  return value;
+}
+
+function mealList(list: unknown): Meal[] {
+  if (!Array.isArray(list)) fail(`meals must be a list of ${MEALS.join(', ')}`);
+  for (const m of list) if (!MEALS.includes(m)) fail(`meal must be one of ${MEALS.join(', ')}`);
+  return MEALS.filter(m => list.includes(m));
 }
 
 function updateRecipe(state: State, id: number, f: Partial<RecipeFields>): void {
@@ -422,6 +443,11 @@ function updateRecipe(state: State, id: number, f: Partial<RecipeFields>): void 
     recipe.name = name;
   }
   if (f.ingredients !== undefined) recipe.ingredients = ingredients(state, f.ingredients);
+  if (f.meals !== undefined) recipe.meals = mealList(f.meals);
+  if (f.emergency !== undefined) {
+    recipe.emergency = flag(f.emergency, 'emergency');
+    if (!recipe.emergency && state.menu.slots.some(s => s.recipeId === id)) fail(`${recipe.name} is on the menu; take it off first`);
+  }
   syncMenuRates(state);
 }
 
@@ -444,7 +470,9 @@ function setMenu(state: State, days: number, slots: MenuSlot[]): void {
       const key = `${s.day} ${s.meal}`;
       if (taken.has(key)) fail(`day ${s.day} already has a ${s.meal}`);
       taken.add(key);
-      return {day: s.day, meal: s.meal, recipeId: recipeOf(state, s.recipeId).id};
+      const recipe = recipeOf(state, s.recipeId);
+      if (!recipe.emergency) fail(`${recipe.name} is not an emergency meal`);
+      return {day: s.day, meal: s.meal, recipeId: recipe.id};
     }),
   };
   syncMenuRates(state);

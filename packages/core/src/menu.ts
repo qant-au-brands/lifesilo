@@ -1,4 +1,4 @@
-import {MEALS, type Meal, type Need, type Recipe, type State, tidy} from './model.ts';
+import {MEALS, type Meal, type MenuSlot, type Need, type Recipe, type State, suits, tidy} from './model.ts';
 import {held, needById} from './stock.ts';
 
 export function recipeById(state: State, id: number): Recipe | undefined {
@@ -106,4 +106,61 @@ export function menuView(state: State): MenuView {
       return da - db || a.need.name.toLowerCase().localeCompare(b.need.name.toLowerCase());
     });
   return {days, grid, needs, horizon: MENU_HORIZON};
+}
+
+/** Whether a build keeps to the stock held now, or ignores it for the widest variety. */
+export type BuildMode = 'stock' | 'variety';
+
+/**
+ * Builds a whole cycle of the given length from the emergency recipes, day 1 first and each day's
+ * meals in order. Every slot takes the recipe that suits the meal and is not already on that day,
+ * choosing the one used least so far in the cycle, then the one sharing the fewest needs with the
+ * meals already placed that day and the day before (so two pasta dinners do not sit side by side),
+ * then the one furthest from its nearest use (counted round the cycle, since it repeats), then by
+ * name. A meal no recipe suits stays empty.
+ *
+ * In stock mode a recipe is only chosen when what is still held covers all its ingredients, and
+ * each choice takes its ingredients from what is left; once nothing fits, the slot stays empty.
+ * In variety mode the stock is not looked at, so the shopping list shows what the cycle needs.
+ */
+export function buildMenu(state: State, days: number, mode: BuildMode): MenuSlot[] {
+  const recipes = state.recipes.filter(r => r.emergency);
+  const left = new Map<number, number>();
+  if (mode === 'stock') for (const need of state.needs) left.set(need.id, held(state, need));
+  const placed = new Map<number, number[]>();
+  const slots: MenuSlot[] = [];
+
+  const gap = (recipeId: number, day: number) => {
+    let nearest = Infinity;
+    for (const d of placed.get(recipeId) ?? []) {
+      const apart = Math.abs(day - d);
+      nearest = Math.min(nearest, apart, days - apart);
+    }
+    return nearest;
+  };
+  const dayNeeds = new Map<number, Set<number>>();
+  const shared = (recipe: Recipe, day: number) => {
+    const near = [dayNeeds.get(day), dayNeeds.get(day === 1 ? days : day - 1)];
+    return recipe.ingredients.filter(i => near.some(set => set?.has(i.needId))).length;
+  };
+  const covered = (recipe: Recipe) => recipe.ingredients.every(i => tidy(left.get(i.needId)! - i.amount) >= 0);
+
+  for (let day = 1; day <= days; day++) {
+    const today = new Set<number>();
+    for (const meal of MEALS) {
+      const choices = recipes
+        .filter(r => suits(r, meal) && !today.has(r.id) && (mode === 'variety' || covered(r)))
+        .map(r => ({r, used: placed.get(r.id)?.length ?? 0, shared: shared(r, day), gap: gap(r.id, day)}))
+        .sort((a, b) => a.used - b.used || a.shared - b.shared || b.gap - a.gap || a.r.name.localeCompare(b.r.name));
+      const pick = choices[0]?.r;
+      if (!pick) continue;
+      slots.push({day, meal, recipeId: pick.id});
+      today.add(pick.id);
+      placed.set(pick.id, [...(placed.get(pick.id) ?? []), day]);
+      if (!dayNeeds.has(day)) dayNeeds.set(day, new Set());
+      for (const i of pick.ingredients) dayNeeds.get(day)!.add(i.needId);
+      if (mode === 'stock') for (const i of pick.ingredients) left.set(i.needId, tidy(left.get(i.needId)! - i.amount));
+    }
+  }
+  return slots;
 }

@@ -35,17 +35,22 @@ need it is the time the power or the network is down. The whole record is one JS
   the order to use it. Tick boxes on paper as packs are taken, tick the same boxes on screen,
   and apply them. Every tick is checked before any is applied.
 - **Recipes and a menu.** A recipe is a meal made from needs, each in the need's own measure
-  (half a tin is 0.5). The menu places recipes in a cycle of days that repeats, by breakfast,
-  lunch, dinner and snacks. A need the menu uses takes its daily use from the menu, so the menu
-  and the targets cannot disagree; other needs (water, pets, household) keep the daily use you
-  give them. The menu is checked against the stock: how many cycles each need covers, and the
+  (half a tin is 0.5), with the meals it suits. Only a recipe marked as an emergency meal can go
+  on the menu; others are kept as ordinary recipes. The menu places emergency meals in a cycle of
+  days that repeats, by breakfast, lunch, dinner and snacks. Changes to the cycle are a draft until
+  Calculate Inventory saves them. Two builds fill the whole cycle: from the stock held now, leaving
+  a meal empty once nothing left covers it, or for the best variety whatever the stock, so the
+  shopping list shows what that menu needs. Both use each recipe as rarely as they can and keep
+  meals that share needs off the same and neighbouring days. A need the menu uses takes its
+  daily use from the menu, so the menu and the targets cannot disagree; other needs (water,
+  pets, household) keep the daily use you give them. The menu is checked against the stock: how many cycles each need covers, and the
   first meal it would go short at. Eating a meal takes every ingredient from the stock in
   best-before order, or changes nothing if any is short.
 - **A buying plan over several shops.** What is short at the goal, priority 1 first, bought as
   whole packs of one product per need: the cheapest per unit of its measure, or the largest pack
   when nothing has a price. The packs are split evenly over the number of shops you choose, or
   each shop is filled up to a budget; a pack dearer than the budget gets a shop to itself, and a
-  pack with no price is named and left out of the cost.
+  pack with no price costs nothing in the totals.
 - **Export and import** of the whole record as JSON. An import is checked in full and refused,
   with every problem listed, if anything in it is wrong.
 

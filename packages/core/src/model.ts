@@ -8,11 +8,11 @@
  * themselves; what a need holds is the sum of its products' lots.
  *
  * A recipe is a meal made from needs, each in the need's own measure (half a tin is 0.5). The menu
- * places recipes in a cycle of days that repeats; a need the menu uses takes its daily use from
- * the menu, so the two cannot disagree.
+ * places emergency recipes in a cycle of days that repeats; a need the menu uses takes its daily
+ * use from the menu, so the two cannot disagree.
  */
 
-export const STATE_VERSION = 2;
+export const STATE_VERSION = 3;
 
 export type Priority = 1 | 2 | 3;
 
@@ -91,14 +91,26 @@ export interface Ingredient {
   amount: number;
 }
 
+export const MEALS = ['breakfast', 'lunch', 'dinner', 'snacks'] as const;
+export type Meal = (typeof MEALS)[number];
+
 export interface Recipe {
   id: number;
   name: string;
+  /**
+   * An emergency meal can go on the menu, which is the cycle eaten from the store. Other recipes
+   * are ordinary meals, kept for reference and never placed in the cycle.
+   */
+  emergency: boolean;
+  /** The meals the recipe suits. Empty means breakfast, lunch or dinner, never snacks. */
+  meals: Meal[];
   ingredients: Ingredient[];
 }
 
-export const MEALS = ['breakfast', 'lunch', 'dinner', 'snacks'] as const;
-export type Meal = (typeof MEALS)[number];
+/** True when the recipe can fill this meal. */
+export function suits(recipe: Recipe, meal: Meal): boolean {
+  return recipe.meals.length ? recipe.meals.includes(meal) : meal !== 'snacks';
+}
 
 export interface MenuSlot {
   /** 1 to the menu's days. */

@@ -1,31 +1,43 @@
-import {type Ingredient, MEALS, type Meal, menuView, type Recipe} from '@lifesilo/core';
-import {type FormEvent, useState} from 'react';
+import {type BuildMode, buildMenu, type Ingredient, MEALS, type Meal, type Menu, type MenuSlot, menuView, type Recipe, suits} from '@lifesilo/core';
+import {type FormEvent, useEffect, useState} from 'react';
 import type {PanelProps} from './App.tsx';
 import {qty} from './format.ts';
 
-/** The menu: the cycle of meals, the recipes they are made from, and the check against stock. */
+const slotKey = (s: MenuSlot) => `${s.day} ${MEALS.indexOf(s.meal)} ${s.recipeId}`;
+const sameMenu = (a: Menu, b: Menu) => a.days === b.days && a.slots.map(slotKey).sort().join() === b.slots.map(slotKey).sort().join();
+
+/** The menu: the cycle of emergency meals, the recipes they are made from, and the check against stock. */
 export function MenuPanel(props: PanelProps) {
   const {state, act} = props;
   const view = menuView(state);
   const recipes = [...state.recipes].sort((a, b) => a.name.localeCompare(b.name));
 
+  // The cycle is edited as a draft. Calculate Inventory saves it, which sets every daily use the
+  // menu drives and refreshes the check above.
+  const [draft, setDraft] = useState<Menu>(state.menu);
+  useEffect(() => setDraft(state.menu), [state.menu]);
+  const changed = !sameMenu(draft, state.menu);
+
   const setSlot = (day: number, meal: Meal, recipeId: string) => {
-    const slots = state.menu.slots.filter(s => !(s.day === day && s.meal === meal));
+    const slots = draft.slots.filter(s => !(s.day === day && s.meal === meal));
     if (recipeId) slots.push({day, meal, recipeId: Number(recipeId)});
-    void act({type: 'setMenu', days: state.menu.days, slots});
+    setDraft({days: draft.days, slots});
   };
 
   const setDays = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const days = Number(new FormData(e.currentTarget).get('days'));
-    void act({type: 'setMenu', days, slots: state.menu.slots.filter(s => s.day <= days)});
+    if (!Number.isInteger(days) || days < 1 || days > 366) return;
+    setDraft({days, slots: draft.slots.filter(s => s.day <= days)});
   };
+
+  const build = (mode: BuildMode) => setDraft({days: draft.days, slots: buildMenu(state, draft.days, mode)});
 
   return (
     <section>
       <h2>Menu</h2>
       <p className="meta">
-        A {view.days}-day cycle that repeats. Every need the menu uses takes its daily use from it.
+        A {view.days}-day cycle of emergency meals that repeats. Every need the menu uses takes its daily use from it.
       </p>
 
       <h3>Will the stock cover it?</h3>
@@ -61,10 +73,29 @@ export function MenuPanel(props: PanelProps) {
       <h3>The cycle</h3>
       <form onSubmit={setDays} className="row-form no-print">
         <label>
-          Days in the cycle <input name="days" type="number" min={1} max={366} step={1} defaultValue={view.days} key={view.days} />
+          Days in the cycle <input name="days" type="number" min={1} max={366} step={1} defaultValue={draft.days} key={draft.days} />
         </label>
         <button type="submit">Set</button>
+        <button type="button" disabled={!changed} onClick={() => void act({type: 'setMenu', days: draft.days, slots: draft.slots})}>
+          Calculate Inventory
+        </button>
+        <button type="button" onClick={() => build('stock')}>
+          Build Menu from Stock
+        </button>
+        <button type="button" onClick={() => build('variety')}>
+          Build with Best Variety
+        </button>
+        {changed && (
+          <button type="button" className="link" onClick={() => setDraft(state.menu)}>
+            undo changes
+          </button>
+        )}
       </form>
+      {changed && (
+        <p className="meta no-print" role="status">
+          The cycle has changes. Calculate Inventory saves them and updates the daily use and the check above.
+        </p>
+      )}
       <div className="scroll">
         <table className="menu-grid">
           <thead>
@@ -76,20 +107,17 @@ export function MenuPanel(props: PanelProps) {
             </tr>
           </thead>
           <tbody>
-            {view.grid.map(({day, meals}) => (
+            {Array.from({length: draft.days}, (_, i) => i + 1).map(day => (
               <tr key={day}>
                 <td>{day}</td>
                 {MEALS.map(meal => {
-                  const current = meals.find(m => m.meal === meal)?.recipe;
+                  const current = draft.slots.find(s => s.day === day && s.meal === meal)?.recipeId;
+                  const choices = recipes.filter(r => r.id === current || (r.emergency && suits(r, meal)));
                   return (
                     <td key={meal}>
-                      <select
-                        value={current?.id ?? ''}
-                        onChange={e => setSlot(day, meal, e.target.value)}
-                        aria-label={`Day ${day} ${meal}`}
-                      >
+                      <select value={current ?? ''} onChange={e => setSlot(day, meal, e.target.value)} aria-label={`Day ${day} ${meal}`}>
                         <option value="">(none)</option>
-                        {recipes.map(r => (
+                        {choices.map(r => (
                           <option key={r.id} value={r.id}>
                             {r.name}
                           </option>
@@ -106,9 +134,18 @@ export function MenuPanel(props: PanelProps) {
 
       <h3>Recipes</h3>
       <RecipeForm {...props} />
-      {recipes.map(r => (
-        <RecipeBlock key={r.id} recipe={r} {...props} />
-      ))}
+      <h4>Emergency meals</h4>
+      {recipes
+        .filter(r => r.emergency)
+        .map(r => (
+          <RecipeBlock key={r.id} recipe={r} {...props} />
+        ))}
+      {recipes.some(r => !r.emergency) && <h4>Other meals</h4>}
+      {recipes
+        .filter(r => !r.emergency)
+        .map(r => (
+          <RecipeBlock key={r.id} recipe={r} {...props} />
+        ))}
     </section>
   );
 }
@@ -120,10 +157,11 @@ function RecipeBlock({recipe, state, act, ...rest}: PanelProps & {recipe: Recipe
   const remove = () => {
     if (confirm(`Remove the recipe ${recipe.name}?`)) void act({type: 'removeRecipe', id: recipe.id});
   };
+  const meals = recipe.meals.length ? recipe.meals.join(', ') : 'breakfast, lunch, dinner';
   return (
     <article className="need-block">
       <h4>
-        {recipe.name} <span className="meta">{onMenu ? `(${onMenu} on the menu)` : '(not on the menu)'}</span>
+        {recipe.name} <span className="meta">({recipe.emergency ? (onMenu ? `${onMenu} on the menu` : 'not on the menu') : 'not an emergency meal'}; {meals})</span>
       </h4>
       <ul className="options">
         {recipe.ingredients.map(i => {
@@ -160,21 +198,25 @@ interface Row {
 function RecipeForm({state, act, recipe, done}: PanelProps & {recipe?: Recipe; done?: () => void}) {
   const blank: Row = {needId: '', amount: ''};
   const [name, setName] = useState(recipe?.name ?? '');
+  const [emergency, setEmergency] = useState(recipe?.emergency ?? false);
+  const [meals, setMeals] = useState<Meal[]>(recipe?.meals ?? []);
   const [rows, setRows] = useState<Row[]>(recipe ? recipe.ingredients.map(i => ({needId: String(i.needId), amount: String(i.amount)})) : [blank]);
   const needs = [...state.needs].sort((a, b) => a.name.localeCompare(b.name));
 
   const change = (index: number, patch: Partial<Row>) => setRows(rows.map((r, i) => (i === index ? {...r, ...patch} : r)));
+  const toggleMeal = (meal: Meal, on: boolean) => setMeals(MEALS.filter(m => (m === meal ? on : meals.includes(m))));
 
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const ingredients: Ingredient[] = rows.filter(r => r.needId).map(r => ({needId: Number(r.needId), amount: Number(r.amount)}));
-    const ok = recipe
-      ? await act({type: 'updateRecipe', id: recipe.id, recipe: {name, ingredients}})
-      : await act({type: 'addRecipe', recipe: {name, ingredients}});
+    const fields = {name, emergency, meals, ingredients};
+    const ok = recipe ? await act({type: 'updateRecipe', id: recipe.id, recipe: fields}) : await act({type: 'addRecipe', recipe: fields});
     if (!ok) return;
     if (done) done();
     else {
       setName('');
+      setEmergency(false);
+      setMeals([]);
       setRows([blank]);
     }
   };
@@ -182,6 +224,18 @@ function RecipeForm({state, act, recipe, done}: PanelProps & {recipe?: Recipe; d
   const form = (
     <form onSubmit={submit} className="recipe-form">
       <input value={name} onChange={e => setName(e.target.value)} placeholder="Recipe, e.g. Rice with vegetables" required aria-label="Recipe name" />
+      <div className="row-form">
+        <label>
+          <input type="checkbox" checked={emergency} onChange={e => setEmergency(e.target.checked)} /> Emergency Meal
+        </label>
+        <span className="meta">Suits:</span>
+        {MEALS.map(m => (
+          <label key={m}>
+            <input type="checkbox" checked={meals.includes(m)} onChange={e => toggleMeal(m, e.target.checked)} /> {m}
+          </label>
+        ))}
+      </div>
+      <p className="meta">Only an emergency meal can go in the cycle. With no meal ticked it suits breakfast, lunch or dinner.</p>
       {rows.map((row, i) => {
         const measure = state.needs.find(n => String(n.id) === row.needId)?.measure;
         return (

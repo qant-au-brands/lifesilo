@@ -1,6 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import {
   applyAction,
+  buildMenu,
   emptyState,
   held,
   menuView,
@@ -25,8 +26,8 @@ function withMenu(): State {
     {type: 'addNeed', need: {name: 'Rice', category: 'food', measure: 'g', perDay: 100}},
     {type: 'addProduct', product: {needId: 12, name: 'Rice 1 kg', size: 1000, price: 2.5}},
     {type: 'buy', productId: 13, qty: 1},
-    {type: 'addRecipe', recipe: {name: 'Vegetable rice', ingredients: [{needId: 4, amount: 1}, {needId: 12, amount: 150}]}},
-    {type: 'addRecipe', recipe: {name: 'Side of vegetables', ingredients: [{needId: 4, amount: 0.5}]}},
+    {type: 'addRecipe', recipe: {name: 'Vegetable rice', emergency: true, ingredients: [{needId: 4, amount: 1}, {needId: 12, amount: 150}]}},
+    {type: 'addRecipe', recipe: {name: 'Side of vegetables', emergency: true, ingredients: [{needId: 4, amount: 0.5}]}},
     {
       type: 'setMenu',
       days: 2,
@@ -144,7 +145,7 @@ describe('older records', () => {
   it('upgrades a version 1 record with an empty recipe list and a 7-day menu', () => {
     const {recipes: _r, menu: _m, ...rest} = pantry();
     const state = validateState({...rest, version: 1});
-    expect(state).toMatchObject({version: 2, recipes: [], menu: {days: 7, slots: []}});
+    expect(state).toMatchObject({version: 3, recipes: [], menu: {days: 7, slots: []}});
   });
 
   it('lists every recipe and menu problem', () => {
@@ -164,5 +165,97 @@ describe('older records', () => {
         'menu.slots[2].recipeId does not match a recipe',
       ]);
     }
+  });
+});
+
+/**
+ * The pantry with rice and recipes for building a menu.
+ *
+ * Held: 29 L water, 4 tins of vegetables, 1000 g rice. ids: 12 Rice, 13 Rice 1 kg, 14 rice lot,
+ * 15 Rice porridge (breakfast; 100 g rice), 16 Vegetable rice (lunch or dinner; 1 tin, 150 g rice),
+ * 17 Plain rice (lunch or dinner; 200 g rice), 18 Vegetables (any main meal; half a tin),
+ * 19 Water ration (snacks; 1 L), 20 Fancy dinner (dinner, not an emergency meal; 50 g rice).
+ */
+function forBuilding(): State {
+  return run(
+    pantry(),
+    {type: 'addNeed', need: {name: 'Rice', category: 'food', measure: 'g', perDay: 100}},
+    {type: 'addProduct', product: {needId: 12, name: 'Rice 1 kg', size: 1000}},
+    {type: 'buy', productId: 13, qty: 1},
+    {type: 'addRecipe', recipe: {name: 'Rice porridge', emergency: true, meals: ['breakfast'], ingredients: [{needId: 12, amount: 100}]}},
+    {type: 'addRecipe', recipe: {name: 'Vegetable rice', emergency: true, meals: ['dinner', 'lunch'], ingredients: [{needId: 4, amount: 1}, {needId: 12, amount: 150}]}},
+    {type: 'addRecipe', recipe: {name: 'Plain rice', emergency: true, meals: ['lunch', 'dinner'], ingredients: [{needId: 12, amount: 200}]}},
+    {type: 'addRecipe', recipe: {name: 'Vegetables', emergency: true, ingredients: [{needId: 4, amount: 0.5}]}},
+    {type: 'addRecipe', recipe: {name: 'Water ration', emergency: true, meals: ['snacks'], ingredients: [{needId: 1, amount: 1}]}},
+    {type: 'addRecipe', recipe: {name: 'Fancy dinner', meals: ['dinner'], ingredients: [{needId: 12, amount: 50}]}},
+  );
+}
+
+const grid = (slots: {day: number; meal: string; recipeId: number}[]) => slots.map(s => `${s.day} ${s.meal} ${s.recipeId}`);
+
+describe('emergency meals', () => {
+  it('keeps a new recipe off the menu unless it is an emergency meal', () => {
+    const s = forBuilding();
+    const fancy = s.recipes.find(r => r.id === 20)!;
+    expect(fancy).toMatchObject({emergency: false, meals: ['dinner']});
+    expect(s.recipes.find(r => r.id === 16)!.meals).toEqual(['lunch', 'dinner']); // kept in meal order
+    expect(() => applyAction(s, {type: 'setMenu', days: 1, slots: [{day: 1, meal: 'dinner', recipeId: 20}]}, TODAY)).toThrow(
+      'Fancy dinner is not an emergency meal',
+    );
+    const on = run(s, {type: 'setMenu', days: 1, slots: [{day: 1, meal: 'dinner', recipeId: 17}]});
+    expect(() => applyAction(on, {type: 'updateRecipe', id: 17, recipe: {emergency: false}}, TODAY)).toThrow(
+      'Plain rice is on the menu; take it off first',
+    );
+    expect(run(on, {type: 'updateRecipe', id: 20, recipe: {emergency: true}}).recipes.find(r => r.id === 20)!.emergency).toBe(true);
+    expect(() => applyAction(s, {type: 'updateRecipe', id: 20, recipe: {meals: ['supper' as never]}}, TODAY)).toThrow(
+      'meal must be one of breakfast, lunch, dinner, snacks',
+    );
+  });
+
+  it('upgrades a version 2 record: every recipe an emergency meal, suiting the meals it fills', () => {
+    const v2 = structuredClone(withMenu()) as unknown as Record<string, any>;
+    v2.version = 2;
+    for (const r of v2.recipes) {
+      delete r.emergency;
+      delete r.meals;
+    }
+    const s = validateState(v2);
+    expect(s.version).toBe(3);
+    expect(s.recipes.map(r => [r.name, r.emergency, r.meals])).toEqual([
+      ['Vegetable rice', true, ['dinner']],
+      ['Side of vegetables', true, ['lunch']],
+    ]);
+  });
+
+  it('refuses a record with an ordinary recipe on the menu', () => {
+    const s = structuredClone(withMenu());
+    s.recipes[0].emergency = false;
+    expect(() => validateState(s)).toThrow('menu.slots[0].recipeId is not an emergency meal');
+  });
+});
+
+describe('building a menu', () => {
+  it('spreads the emergency recipes for variety, ignoring the stock', () => {
+    expect(grid(buildMenu(forBuilding(), 3, 'variety'))).toEqual([
+      '1 breakfast 15', '1 lunch 18', '1 dinner 17', '1 snacks 19',
+      '2 breakfast 15', '2 lunch 16', '2 dinner 17', '2 snacks 19',
+      '3 breakfast 18', '3 lunch 16', '3 dinner 17', '3 snacks 19',
+    ]);
+  });
+
+  it('builds from the stock held, leaving a meal empty once nothing fits', () => {
+    const s = forBuilding();
+    const slots = buildMenu(s, 3, 'stock');
+    expect(grid(slots)).toEqual([
+      '1 breakfast 15', '1 lunch 18', '1 dinner 17', '1 snacks 19',
+      '2 breakfast 15', '2 lunch 16', '2 dinner 17', '2 snacks 19',
+      '3 breakfast 18', '3 lunch 16', '3 snacks 19',
+    ]);
+    const set = run(s, {type: 'setMenu', days: 3, slots});
+    expect(menuView(set).needs.map(r => [r.need.name, r.perCycle, r.runsOut?.day ?? null])).toEqual([
+      ['Rice', 900, 4],
+      ['Tinned vegetables', 3, 5],
+      ['Water', 3, 30],
+    ]);
   });
 });
