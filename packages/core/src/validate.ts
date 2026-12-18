@@ -20,7 +20,8 @@ const isId = (v: unknown): v is number => Number.isInteger(v) && (v as number) >
  * Brings an older record up to the current version. Version 1 had no recipes and no menu; it
  * gains an empty list and an empty 7-day menu. Version 2 recipes had no emergency flag and no
  * meals: each becomes an emergency meal suiting the meals it fills on the menu, or breakfast,
- * lunch and dinner when it is not on the menu. Anything else is returned unchanged.
+ * lunch and dinner when it is not on the menu. Version 3 recipes gain an empty after (made from
+ * no other recipe's leftovers). Anything else is returned unchanged.
  */
 export function upgradeRecord(value: unknown): unknown {
   let v = value;
@@ -32,6 +33,10 @@ export function upgradeRecord(value: unknown): unknown {
       const meals = MEALS.filter(m => slots.some(s => isObj(s) && s.recipeId === r.id && s.meal === m));
       return {id: r.id, name: r.name, emergency: true, meals, ingredients: r.ingredients};
     });
+    v = {...v, version: 3, recipes};
+  }
+  if (isObj(v) && v.version === 3 && Array.isArray(v.recipes)) {
+    const recipes = (v.recipes as unknown[]).map(r => (isObj(r) ? {...r, after: null} : r));
     v = {...v, version: STATE_VERSION, recipes};
   }
   return v;
@@ -149,6 +154,19 @@ export function validateState(input: unknown): State {
       seen.add(g.needId);
       need(isNum(g.amount) && g.amount > 0, `${where}.amount must be more than zero`);
     });
+  });
+
+  const recipeList = (value.recipes as unknown[]).filter(isObj);
+  const followed = new Set<unknown>();
+  (value.recipes as unknown[]).forEach((r, i) => {
+    const at = `recipes[${i}].after`;
+    if (!isObj(r) || r.after === null) return;
+    const leader = recipeList.find(x => x.id === r.after);
+    if (!leader) return problems.push(`${at} must be null or another recipe's id`);
+    need(leader.id !== r.id, `${at} cannot be the recipe itself`);
+    need(leader.after === null, `${at}: ${String(leader.name)} is itself made from leftovers`);
+    need(!followed.has(r.after), `${at}: ${String(leader.name)} already has a leftovers recipe`);
+    followed.add(r.after);
   });
 
   const {days, slots} = menu as {days: number; slots: unknown[]};

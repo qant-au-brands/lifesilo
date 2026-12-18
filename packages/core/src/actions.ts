@@ -1,4 +1,4 @@
-import {fromMenu, recipeById, syncMenuRates} from './menu.ts';
+import {fromMenu, placeLeftovers, recipeById, syncMenuRates} from './menu.ts';
 import {
   type Ingredient,
   isBestBefore,
@@ -46,6 +46,8 @@ export interface RecipeFields {
   emergency?: boolean;
   /** The meals it suits; empty or left out means breakfast, lunch or dinner. */
   meals?: Meal[];
+  /** The recipe this one is made from the leftovers of; null or left out for none. */
+  after?: number | null;
 }
 
 export interface NeedFields {
@@ -420,8 +422,35 @@ function addRecipe(state: State, f: RecipeFields): void {
     name,
     emergency: flag(f.emergency ?? false, 'emergency'),
     meals: mealList(f.meals ?? []),
+    after: null,
     ingredients: ingredients(state, f.ingredients),
   });
+  const recipe = state.recipes[state.recipes.length - 1];
+  recipe.after = leftoversFrom(state, recipe, f.after ?? null);
+  keepMenuInLine(state);
+}
+
+/**
+ * Checks the recipe a leftovers recipe is made from: another recipe, not itself made from
+ * leftovers, with no other leftovers recipe. A recipe that others are made from cannot be one.
+ */
+function leftoversFrom(state: State, recipe: Recipe, after: unknown): number | null {
+  if (after === null) return null;
+  if (typeof after !== 'number') fail('after must be a recipe id or nothing');
+  const from = recipeOf(state, after);
+  if (from.id === recipe.id) fail(`${recipe.name} cannot be made from its own leftovers`);
+  if (from.after !== null) fail(`${from.name} is itself made from leftovers`);
+  const other = state.recipes.find(r => r.after === from.id && r.id !== recipe.id);
+  if (other) fail(`${other.name} is already made from what is left of ${from.name}`);
+  const mine = state.recipes.find(r => r.after === recipe.id);
+  if (mine) fail(`${mine.name} is made from what is left of ${recipe.name}`);
+  return from.id;
+}
+
+/** Puts every leftovers recipe straight after the recipe it is made from, then resets daily use. */
+function keepMenuInLine(state: State): void {
+  state.menu.slots = placeLeftovers(state, state.menu.days, state.menu.slots);
+  syncMenuRates(state);
 }
 
 function flag(value: unknown, what: string): boolean {
@@ -448,12 +477,15 @@ function updateRecipe(state: State, id: number, f: Partial<RecipeFields>): void 
     recipe.emergency = flag(f.emergency, 'emergency');
     if (!recipe.emergency && state.menu.slots.some(s => s.recipeId === id)) fail(`${recipe.name} is on the menu; take it off first`);
   }
-  syncMenuRates(state);
+  if (f.after !== undefined) recipe.after = leftoversFrom(state, recipe, f.after);
+  keepMenuInLine(state);
 }
 
 function removeRecipe(state: State, id: number): void {
   const recipe = recipeOf(state, id);
   if (state.menu.slots.some(s => s.recipeId === id)) fail(`${recipe.name} is on the menu; take it off first`);
+  const rest = state.recipes.find(r => r.after === id);
+  if (rest) fail(`${rest.name} is made from what is left of ${recipe.name}; change that first`);
   state.recipes = state.recipes.filter(r => r.id !== id);
 }
 
@@ -475,7 +507,7 @@ function setMenu(state: State, days: number, slots: MenuSlot[]): void {
       return {day: s.day, meal: s.meal, recipeId: recipe.id};
     }),
   };
-  syncMenuRates(state);
+  keepMenuInLine(state);
 }
 
 /**

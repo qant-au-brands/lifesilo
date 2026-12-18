@@ -41,7 +41,9 @@ need it is the time the power or the network is down. The whole record is one JS
   Calculate Inventory saves them. Two builds fill the whole cycle: from the stock held now, leaving
   a meal empty once nothing left covers it, or for the best variety whatever the stock, so the
   shopping list shows what that menu needs. Both use each recipe as rarely as they can and keep
-  meals that share needs off the same and neighbouring days. A need the menu uses takes its
+  meals that share needs off the same and neighbouring days. A recipe made from what is left of
+  another (the rest of a loaf) always takes the next meal it suits after that recipe, whether the
+  cycle is built or edited by hand, so nothing goes stale. A need the menu uses takes its
   daily use from the menu, so the menu and the targets cannot disagree; other needs (water,
   pets, household) keep the daily use you give them. The menu is checked against the stock: how many cycles each need covers, and the
   first meal it would go short at. Eating a meal takes every ingredient from the stock in

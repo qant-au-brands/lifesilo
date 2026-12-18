@@ -145,7 +145,7 @@ describe('older records', () => {
   it('upgrades a version 1 record with an empty recipe list and a 7-day menu', () => {
     const {recipes: _r, menu: _m, ...rest} = pantry();
     const state = validateState({...rest, version: 1});
-    expect(state).toMatchObject({version: 3, recipes: [], menu: {days: 7, slots: []}});
+    expect(state).toMatchObject({version: 4, recipes: [], menu: {days: 7, slots: []}});
   });
 
   it('lists every recipe and menu problem', () => {
@@ -220,10 +220,10 @@ describe('emergency meals', () => {
       delete r.meals;
     }
     const s = validateState(v2);
-    expect(s.version).toBe(3);
-    expect(s.recipes.map(r => [r.name, r.emergency, r.meals])).toEqual([
-      ['Vegetable rice', true, ['dinner']],
-      ['Side of vegetables', true, ['lunch']],
+    expect(s.version).toBe(4);
+    expect(s.recipes.map(r => [r.name, r.emergency, r.meals, r.after])).toEqual([
+      ['Vegetable rice', true, ['dinner'], null],
+      ['Side of vegetables', true, ['lunch'], null],
     ]);
   });
 
@@ -256,6 +256,74 @@ describe('building a menu', () => {
       ['Rice', 900, 4],
       ['Tinned vegetables', 3, 5],
       ['Water', 3, 30],
+    ]);
+  });
+});
+
+/**
+ * forBuilding() plus a recipe that leaves leftovers: 21 Rice bake (lunch, 300 g rice) and
+ * 22 Rest of the rice bake (lunch, half a tin of vegetables), made from 21.
+ */
+function withLeftovers(): State {
+  return run(
+    forBuilding(),
+    {type: 'addRecipe', recipe: {name: 'Rice bake', emergency: true, meals: ['lunch'], ingredients: [{needId: 12, amount: 300}]}},
+    {type: 'addRecipe', recipe: {name: 'Rest of the rice bake', emergency: true, meals: ['lunch'], after: 21, ingredients: [{needId: 4, amount: 0.5}]}},
+  );
+}
+
+describe('leftovers', () => {
+  it('puts the leftovers in the next meal they suit after the recipe that makes them', () => {
+    const s = withLeftovers();
+    expect(s.recipes.find(r => r.id === 22)!.after).toBe(21);
+    const menu = (days: number, slots: {day: number; meal: 'lunch' | 'dinner'; recipeId: number}[]) =>
+      grid(run(s, {type: 'setMenu', days, slots}).menu.slots);
+    // Replaces what was in that meal, and drops leftovers placed anywhere else.
+    expect(menu(3, [{day: 1, meal: 'lunch', recipeId: 21}, {day: 2, meal: 'lunch', recipeId: 16}, {day: 3, meal: 'lunch', recipeId: 22}])).toEqual([
+      '1 lunch 21',
+      '2 lunch 22',
+    ]);
+    // Round the end of the cycle to day 1, which follows day 3.
+    expect(menu(3, [{day: 3, meal: 'lunch', recipeId: 21}])).toEqual(['1 lunch 22', '3 lunch 21']);
+    // A 1-day cycle has no later lunch.
+    expect(menu(1, [{day: 1, meal: 'lunch', recipeId: 21}])).toEqual(['1 lunch 21']);
+  });
+
+  it('moves the leftovers into line when a recipe is linked to the one it is made from', () => {
+    const s = run(
+      forBuilding(),
+      {type: 'addRecipe', recipe: {name: 'Rice bake', emergency: true, meals: ['lunch'], ingredients: [{needId: 12, amount: 300}]}},
+      {type: 'addRecipe', recipe: {name: 'Rest of the rice bake', emergency: true, meals: ['lunch'], ingredients: [{needId: 4, amount: 0.5}]}},
+      {type: 'setMenu', days: 3, slots: [{day: 1, meal: 'lunch', recipeId: 21}, {day: 3, meal: 'lunch', recipeId: 22}]},
+    );
+    expect(grid(run(s, {type: 'updateRecipe', id: 22, recipe: {after: 21}}).menu.slots)).toEqual(['1 lunch 21', '2 lunch 22']);
+  });
+
+  it('refuses leftovers that cannot work', () => {
+    const s = withLeftovers();
+    const fails = (action: Parameters<typeof applyAction>[1], message: string) => expect(() => applyAction(s, action, TODAY)).toThrow(message);
+    fails({type: 'updateRecipe', id: 17, recipe: {after: 17}}, 'Plain rice cannot be made from its own leftovers');
+    fails({type: 'updateRecipe', id: 17, recipe: {after: 22}}, 'Rest of the rice bake is itself made from leftovers');
+    fails({type: 'updateRecipe', id: 17, recipe: {after: 21}}, 'Rest of the rice bake is already made from what is left of Rice bake');
+    fails({type: 'updateRecipe', id: 21, recipe: {after: 17}}, 'Rest of the rice bake is made from what is left of Rice bake');
+    fails({type: 'removeRecipe', id: 21}, 'Rest of the rice bake is made from what is left of Rice bake; change that first');
+    expect(run(s, {type: 'updateRecipe', id: 22, recipe: {after: null}}).recipes.find(r => r.id === 22)!.after).toBe(null);
+
+    const bad = structuredClone(s) as unknown as Record<string, any>;
+    bad.recipes.find((r: {id: number}) => r.id === 17).after = 99;
+    expect(() => validateState(bad)).toThrow("recipes[2].after must be null or another recipe's id");
+  });
+
+  it('builds the leftovers into the meal after, for variety and from stock', () => {
+    expect(grid(buildMenu(withLeftovers(), 3, 'variety'))).toEqual([
+      '1 breakfast 15', '1 lunch 18', '1 dinner 17', '1 snacks 19',
+      '2 breakfast 15', '2 lunch 21', '2 dinner 16', '2 snacks 19',
+      '3 breakfast 18', '3 lunch 22', '3 dinner 17', '3 snacks 19',
+    ]);
+    expect(grid(buildMenu(withLeftovers(), 3, 'stock'))).toEqual([
+      '1 breakfast 15', '1 lunch 18', '1 dinner 17', '1 snacks 19',
+      '2 breakfast 15', '2 lunch 21', '2 dinner 16', '2 snacks 19',
+      '3 breakfast 18', '3 lunch 22', '3 dinner 16', '3 snacks 19',
     ]);
   });
 });

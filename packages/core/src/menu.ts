@@ -108,6 +108,48 @@ export function menuView(state: State): MenuView {
   return {days, grid, needs, horizon: MENU_HORIZON};
 }
 
+
+const slotOrder = (a: MenuSlot, b: MenuSlot) => a.day - b.day || mealOrder(a.meal, b.meal);
+const slotKey = (day: number, meal: Meal) => `${day} ${meal}`;
+
+/** The emergency recipe made from this one's leftovers, if there is one. */
+export function leftoversOf(state: State, recipeId: number): Recipe | undefined {
+  return state.recipes.find(r => r.after === recipeId && r.emergency);
+}
+
+/**
+ * The first meal after this one, going round the cycle, that the recipe suits; null when the only
+ * such meal is this one.
+ */
+export function nextMeal(days: number, day: number, meal: Meal, recipe: Recipe): {day: number; meal: Meal} | null {
+  const total = days * MEALS.length;
+  const start = (day - 1) * MEALS.length + MEALS.indexOf(meal);
+  for (let step = 1; step < total; step++) {
+    const at = (start + step) % total;
+    const next = MEALS[at % MEALS.length];
+    if (suits(recipe, next)) return {day: Math.floor(at / MEALS.length) + 1, meal: next};
+  }
+  return null;
+}
+
+/**
+ * Puts every leftovers recipe in the next meal it suits after the recipe it is made from,
+ * replacing whatever was there, and takes it out of every other meal: leftovers only exist after
+ * the meal that makes them. Slots come back in day and meal order.
+ */
+export function placeLeftovers(state: State, days: number, slots: MenuSlot[]): MenuSlot[] {
+  const leftovers = new Set(state.recipes.filter(r => r.after !== null).map(r => r.id));
+  const at = new Map<string, MenuSlot>();
+  for (const s of slots) if (!leftovers.has(s.recipeId)) at.set(slotKey(s.day, s.meal), s);
+  for (const s of [...at.values()].sort(slotOrder)) {
+    if (at.get(slotKey(s.day, s.meal))?.recipeId !== s.recipeId) continue; // leftovers took this meal
+    const rest = leftoversOf(state, s.recipeId);
+    const next = rest && nextMeal(days, s.day, s.meal, rest);
+    if (rest && next) at.set(slotKey(next.day, next.meal), {...next, recipeId: rest.id});
+  }
+  return [...at.values()].sort(slotOrder);
+}
+
 /** Whether a build keeps to the stock held now, or ignores it for the widest variety. */
 export type BuildMode = 'stock' | 'variety';
 
@@ -119,16 +161,23 @@ export type BuildMode = 'stock' | 'variety';
  * then the one furthest from its nearest use (counted round the cycle, since it repeats), then by
  * name. A meal no recipe suits stays empty.
  *
- * In stock mode a recipe is only chosen when what is still held covers all its ingredients, and
- * each choice takes its ingredients from what is left; once nothing fits, the slot stays empty.
- * In variety mode the stock is not looked at, so the shopping list shows what the cycle needs.
+ * A leftovers recipe is never chosen on its own. It goes in the next meal it suits after the
+ * recipe it is made from, and that recipe is only chosen where that meal is still free.
+ *
+ * In stock mode a recipe is only chosen when what is still held covers all its ingredients (and
+ * its leftovers recipe's), and each choice takes its ingredients from what is left; once nothing
+ * fits, the slot stays empty. In variety mode the stock is not looked at, so the shopping list
+ * shows what the cycle needs.
  */
 export function buildMenu(state: State, days: number, mode: BuildMode): MenuSlot[] {
-  const recipes = state.recipes.filter(r => r.emergency);
+  const recipes = state.recipes.filter(r => r.emergency && r.after === null);
   const left = new Map<number, number>();
   if (mode === 'stock') for (const need of state.needs) left.set(need.id, held(state, need));
   const placed = new Map<number, number[]>();
-  const slots: MenuSlot[] = [];
+  const chosen = new Map<string, MenuSlot>();
+  const onDay = new Map<number, Set<number>>();
+  const dayNeeds = new Map<number, Set<number>>();
+  const setOf = (map: Map<number, Set<number>>, day: number) => map.get(day) ?? map.set(day, new Set()).get(day)!;
 
   const gap = (recipeId: number, day: number) => {
     let nearest = Infinity;
@@ -138,29 +187,44 @@ export function buildMenu(state: State, days: number, mode: BuildMode): MenuSlot
     }
     return nearest;
   };
-  const dayNeeds = new Map<number, Set<number>>();
   const shared = (recipe: Recipe, day: number) => {
     const near = [dayNeeds.get(day), dayNeeds.get(day === 1 ? days : day - 1)];
     return recipe.ingredients.filter(i => near.some(set => set?.has(i.needId))).length;
   };
-  const covered = (recipe: Recipe) => recipe.ingredients.every(i => tidy(left.get(i.needId)! - i.amount) >= 0);
+  const covered = (meals: Recipe[]) => {
+    const want = new Map<number, number>();
+    for (const r of meals) for (const i of r.ingredients) want.set(i.needId, (want.get(i.needId) ?? 0) + i.amount);
+    return [...want].every(([id, amount]) => tidy(left.get(id)! - amount) >= 0);
+  };
+  const place = (day: number, meal: Meal, recipe: Recipe) => {
+    chosen.set(slotKey(day, meal), {day, meal, recipeId: recipe.id});
+    setOf(onDay, day).add(recipe.id);
+    placed.set(recipe.id, [...(placed.get(recipe.id) ?? []), day]);
+    for (const i of recipe.ingredients) setOf(dayNeeds, day).add(i.needId);
+    if (mode === 'stock') for (const i of recipe.ingredients) left.set(i.needId, tidy(left.get(i.needId)! - i.amount));
+  };
+  // Where a recipe's leftovers would go: undefined when it makes none, null when that meal is taken.
+  const leftoverMeal = (recipe: Recipe, day: number, meal: Meal) => {
+    const rest = leftoversOf(state, recipe.id);
+    if (!rest) return undefined;
+    const next = nextMeal(days, day, meal, rest);
+    return next && !chosen.has(slotKey(next.day, next.meal)) && !onDay.get(next.day)?.has(rest.id) ? {...next, rest} : null;
+  };
 
   for (let day = 1; day <= days; day++) {
-    const today = new Set<number>();
     for (const meal of MEALS) {
+      if (chosen.has(slotKey(day, meal))) continue;
       const choices = recipes
-        .filter(r => suits(r, meal) && !today.has(r.id) && (mode === 'variety' || covered(r)))
-        .map(r => ({r, used: placed.get(r.id)?.length ?? 0, shared: shared(r, day), gap: gap(r.id, day)}))
+        .filter(r => suits(r, meal) && !onDay.get(day)?.has(r.id))
+        .map(r => ({r, then: leftoverMeal(r, day, meal)}))
+        .filter(c => c.then !== null && (mode === 'variety' || covered(c.then ? [c.r, c.then.rest] : [c.r])))
+        .map(c => ({...c, used: placed.get(c.r.id)?.length ?? 0, shared: shared(c.r, day), gap: gap(c.r.id, day)}))
         .sort((a, b) => a.used - b.used || a.shared - b.shared || b.gap - a.gap || a.r.name.localeCompare(b.r.name));
-      const pick = choices[0]?.r;
+      const pick = choices[0];
       if (!pick) continue;
-      slots.push({day, meal, recipeId: pick.id});
-      today.add(pick.id);
-      placed.set(pick.id, [...(placed.get(pick.id) ?? []), day]);
-      if (!dayNeeds.has(day)) dayNeeds.set(day, new Set());
-      for (const i of pick.ingredients) dayNeeds.get(day)!.add(i.needId);
-      if (mode === 'stock') for (const i of pick.ingredients) left.set(i.needId, tidy(left.get(i.needId)! - i.amount));
+      place(day, meal, pick.r);
+      if (pick.then) place(pick.then.day, pick.then.meal, pick.then.rest);
     }
   }
-  return slots;
+  return [...chosen.values()].sort(slotOrder);
 }

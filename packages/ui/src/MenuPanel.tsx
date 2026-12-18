@@ -1,4 +1,4 @@
-import {type BuildMode, buildMenu, type Ingredient, MEALS, type Meal, type Menu, type MenuSlot, menuView, type Recipe, suits} from '@lifesilo/core';
+import {type BuildMode, buildMenu, type Ingredient, MEALS, type Meal, type Menu, type MenuSlot, menuView, placeLeftovers, type Recipe, suits} from '@lifesilo/core';
 import {type FormEvent, useEffect, useState} from 'react';
 import type {PanelProps} from './App.tsx';
 import {qty} from './format.ts';
@@ -18,17 +18,18 @@ export function MenuPanel(props: PanelProps) {
   useEffect(() => setDraft(state.menu), [state.menu]);
   const changed = !sameMenu(draft, state.menu);
 
+  // Every change puts each leftovers recipe straight after the recipe it is made from.
   const setSlot = (day: number, meal: Meal, recipeId: string) => {
     const slots = draft.slots.filter(s => !(s.day === day && s.meal === meal));
     if (recipeId) slots.push({day, meal, recipeId: Number(recipeId)});
-    setDraft({days: draft.days, slots});
+    setDraft({days: draft.days, slots: placeLeftovers(state, draft.days, slots)});
   };
 
   const setDays = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const days = Number(new FormData(e.currentTarget).get('days'));
     if (!Number.isInteger(days) || days < 1 || days > 366) return;
-    setDraft({days, slots: draft.slots.filter(s => s.day <= days)});
+    setDraft({days, slots: placeLeftovers(state, days, draft.slots.filter(s => s.day <= days))});
   };
 
   const build = (mode: BuildMode) => setDraft({days: draft.days, slots: buildMenu(state, draft.days, mode)});
@@ -112,10 +113,17 @@ export function MenuPanel(props: PanelProps) {
                 <td>{day}</td>
                 {MEALS.map(meal => {
                   const current = draft.slots.find(s => s.day === day && s.meal === meal)?.recipeId;
-                  const choices = recipes.filter(r => r.id === current || (r.emergency && suits(r, meal)));
+                  const leftovers = recipes.find(r => r.id === current && r.after !== null);
+                  const choices = recipes.filter(r => r.id === current || (r.emergency && r.after === null && suits(r, meal)));
                   return (
                     <td key={meal}>
-                      <select value={current ?? ''} onChange={e => setSlot(day, meal, e.target.value)} aria-label={`Day ${day} ${meal}`}>
+                      <select
+                        value={current ?? ''}
+                        onChange={e => setSlot(day, meal, e.target.value)}
+                        disabled={!!leftovers}
+                        title={leftovers ? `Follows ${recipes.find(r => r.id === leftovers.after)?.name}; change that meal to move it` : undefined}
+                        aria-label={`Day ${day} ${meal}`}
+                      >
                         <option value="">(none)</option>
                         {choices.map(r => (
                           <option key={r.id} value={r.id}>
@@ -158,10 +166,12 @@ function RecipeBlock({recipe, state, act, ...rest}: PanelProps & {recipe: Recipe
     if (confirm(`Remove the recipe ${recipe.name}?`)) void act({type: 'removeRecipe', id: recipe.id});
   };
   const meals = recipe.meals.length ? recipe.meals.join(', ') : 'breakfast, lunch, dinner';
+  const from = state.recipes.find(r => r.id === recipe.after);
   return (
     <article className="need-block">
       <h4>
-        {recipe.name} <span className="meta">({recipe.emergency ? (onMenu ? `${onMenu} on the menu` : 'not on the menu') : 'not an emergency meal'}; {meals})</span>
+        {recipe.name} <span className="meta">({recipe.emergency ? (onMenu ? `${onMenu} on the menu` : 'not on the menu') : 'not an emergency meal'}; {meals}
+          {from && `; made from what is left of ${from.name}`})</span>
       </h4>
       <ul className="options">
         {recipe.ingredients.map(i => {
@@ -200,6 +210,8 @@ function RecipeForm({state, act, recipe, done}: PanelProps & {recipe?: Recipe; d
   const [name, setName] = useState(recipe?.name ?? '');
   const [emergency, setEmergency] = useState(recipe?.emergency ?? false);
   const [meals, setMeals] = useState<Meal[]>(recipe?.meals ?? []);
+  const [after, setAfter] = useState(recipe?.after ? String(recipe.after) : '');
+  const sources = [...state.recipes].filter(r => r.id !== recipe?.id && r.after === null).sort((a, b) => a.name.localeCompare(b.name));
   const [rows, setRows] = useState<Row[]>(recipe ? recipe.ingredients.map(i => ({needId: String(i.needId), amount: String(i.amount)})) : [blank]);
   const needs = [...state.needs].sort((a, b) => a.name.localeCompare(b.name));
 
@@ -209,7 +221,7 @@ function RecipeForm({state, act, recipe, done}: PanelProps & {recipe?: Recipe; d
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const ingredients: Ingredient[] = rows.filter(r => r.needId).map(r => ({needId: Number(r.needId), amount: Number(r.amount)}));
-    const fields = {name, emergency, meals, ingredients};
+    const fields = {name, emergency, meals, after: after ? Number(after) : null, ingredients};
     const ok = recipe ? await act({type: 'updateRecipe', id: recipe.id, recipe: fields}) : await act({type: 'addRecipe', recipe: fields});
     if (!ok) return;
     if (done) done();
@@ -217,6 +229,7 @@ function RecipeForm({state, act, recipe, done}: PanelProps & {recipe?: Recipe; d
       setName('');
       setEmergency(false);
       setMeals([]);
+      setAfter('');
       setRows([blank]);
     }
   };
@@ -236,6 +249,20 @@ function RecipeForm({state, act, recipe, done}: PanelProps & {recipe?: Recipe; d
         ))}
       </div>
       <p className="meta">Only an emergency meal can go in the cycle. With no meal ticked it suits breakfast, lunch or dinner.</p>
+      <div className="row-form">
+        <label>
+          Made from what is left of{' '}
+          <select value={after} onChange={e => setAfter(e.target.value)}>
+            <option value="">(nothing)</option>
+            {sources.map(r => (
+              <option key={r.id} value={r.id}>
+                {r.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      {after && <p className="meta">In the cycle it always takes the next meal it suits after that recipe, so nothing goes stale.</p>}
       {rows.map((row, i) => {
         const measure = state.needs.find(n => String(n.id) === row.needId)?.measure;
         return (

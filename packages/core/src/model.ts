@@ -8,11 +8,12 @@
  * themselves; what a need holds is the sum of its products' lots.
  *
  * A recipe is a meal made from needs, each in the need's own measure (half a tin is 0.5). The menu
- * places emergency recipes in a cycle of days that repeats; a need the menu uses takes its daily
- * use from the menu, so the two cannot disagree.
+ * places emergency recipes in a cycle of days that repeats, a leftovers recipe straight after the
+ * one it is made from. A need the menu uses takes its daily use from the menu, so the two cannot
+ * disagree.
  */
 
-export const STATE_VERSION = 3;
+export const STATE_VERSION = 4;
 
 export type Priority = 1 | 2 | 3;
 
@@ -104,6 +105,11 @@ export interface Recipe {
   emergency: boolean;
   /** The meals the recipe suits. Empty means breakfast, lunch or dinner, never snacks. */
   meals: Meal[];
+  /**
+   * The recipe this one is made from the leftovers of, or null. On the menu it always takes the
+   * next meal it suits after that recipe, so nothing is left to go stale.
+   */
+  after: number | null;
   ingredients: Ingredient[];
 }
 

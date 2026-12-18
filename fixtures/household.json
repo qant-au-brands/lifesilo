@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "household": {
     "name": "Adam and Paula",
     "people": 2,
@@ -1362,6 +1362,7 @@
       "meals": [
         "breakfast"
       ],
+      "after": null,
       "ingredients": [
         {
           "needId": 18,
@@ -1380,6 +1381,7 @@
       "meals": [
         "breakfast"
       ],
+      "after": null,
       "ingredients": [
         {
           "needId": 18,
@@ -1398,6 +1400,7 @@
       "meals": [
         "breakfast"
       ],
+      "after": null,
       "ingredients": [
         {
           "needId": 26,
@@ -1420,6 +1423,7 @@
       "meals": [
         "lunch"
       ],
+      "after": null,
       "ingredients": [
         {
           "needId": 68,
@@ -1438,6 +1442,7 @@
       "meals": [
         "lunch"
       ],
+      "after": null,
       "ingredients": [
         {
           "needId": 20,
@@ -1460,6 +1465,7 @@
       "meals": [
         "lunch"
       ],
+      "after": 121,
       "ingredients": [
         {
           "needId": 50,
@@ -1474,6 +1480,7 @@
       "meals": [
         "lunch"
       ],
+      "after": null,
       "ingredients": [
         {
           "needId": 68,
@@ -1492,6 +1499,7 @@
       "meals": [
         "lunch"
       ],
+      "after": null,
       "ingredients": [
         {
           "needId": 20,
@@ -1514,6 +1522,7 @@
       "meals": [
         "lunch"
       ],
+      "after": null,
       "ingredients": [
         {
           "needId": 68,
@@ -1532,6 +1541,7 @@
       "meals": [
         "dinner"
       ],
+      "after": null,
       "ingredients": [
         {
           "needId": 12,
@@ -1554,6 +1564,7 @@
       "meals": [
         "dinner"
       ],
+      "after": null,
       "ingredients": [
         {
           "needId": 15,
@@ -1576,6 +1587,7 @@
       "meals": [
         "dinner"
       ],
+      "after": null,
       "ingredients": [
         {
           "needId": 12,
@@ -1598,6 +1610,7 @@
       "meals": [
         "dinner"
       ],
+      "after": null,
       "ingredients": [
         {
           "needId": 15,
@@ -1624,6 +1637,7 @@
       "meals": [
         "dinner"
       ],
+      "after": null,
       "ingredients": [
         {
           "needId": 12,
@@ -1650,6 +1664,7 @@
       "meals": [
         "dinner"
       ],
+      "after": null,
       "ingredients": [
         {
           "needId": 12,
@@ -1668,6 +1683,7 @@
       "meals": [
         "snacks"
       ],
+      "after": null,
       "ingredients": [
         {
           "needId": 78,

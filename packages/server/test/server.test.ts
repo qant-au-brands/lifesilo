@@ -33,13 +33,13 @@ afterEach(async () => {
 });
 
 describe('the server', () => {
-  it('upgrades a version 1 record when it loads, and writes version 3 on the next change', async () => {
+  it('upgrades a version 1 record when it loads, and writes version 4 on the next change', async () => {
     const v1 = {version: 1, household: {name: 'Old', people: 1, pets: [], goalDays: 7}, needs: [], products: [], lots: [], log: [], nextId: 1};
     await writeFile(path.join(dir, 'household.json'), JSON.stringify(v1));
     await start();
     expect((await (await fetch(`${base}/api/state`)).json()).state.menu).toEqual({days: 7, slots: []});
     await post('/api/actions', {type: 'setHousehold', people: 2});
-    expect(JSON.parse(await readFile(path.join(dir, 'household.json'), 'utf8'))).toMatchObject({version: 3, recipes: []});
+    expect(JSON.parse(await readFile(path.join(dir, 'household.json'), 'utf8'))).toMatchObject({version: 4, recipes: []});
   });
 
   it('answers a health check', async () => {
